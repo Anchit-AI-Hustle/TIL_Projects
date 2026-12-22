@@ -13,7 +13,7 @@
     "dev": "npm run dev -w my-agents",
     "build": "npm run build -w my-agents",
     "typecheck": "npm run typecheck --workspaces",
-    "test": "node --test packages/agent-engine/test/*.test.ts scripts/*.test.mjs",
+    "test": "node --test packages/agent-engine/test/*.test.ts apps/my-agents/test/*.test.ts scripts/*.test.mjs",
     "web": "node scripts/serve-web.mjs",
     "check:web": "node scripts/check-web.mjs",
     "import": "node scripts/import-projects.mjs"
