@@ -1,0 +1,29 @@
+.segmented {
+  display: inline-flex;
+  background: var(--border);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1);
+  gap: var(--space-1);
+}
+
+.option {
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-4);
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all var(--dur-med) ease-out;
+  font-weight: 500;
+}
+
+.option:hover {
+  background: var(--brand-quiet);
+  color: var(--brand);
+}
+
+.active {
+  background: var(--brand);
+  color: var(--brand-ink);
+}

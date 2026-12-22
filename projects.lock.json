@@ -13,5 +13,10 @@
     "repo": "Anchit-AI-Hustle/all-in-one-health",
     "commit": "ee9fd915e888ad7e1b6e30f4d2daec00cdc6e3d1",
     "files": 130
+  },
+  "th-lifeengine": {
+    "repo": "Anchit-AI-Hustle/TH-LifeEngine",
+    "commit": "8af76e3a4155eef850925247ea005a77a865ce03",
+    "files": 322
   }
 }

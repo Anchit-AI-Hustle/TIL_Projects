@@ -7,16 +7,31 @@
       "repo": "Anchit-AI-Hustle/Anchit-Work-Portfolio",
       "dest": "web",
       "include": [
-        "et-*.html", "toi-*.html", "times-health-interview.html", "parwah-toi-integration.html",
-        "ET_Study/", "TimesHealth_Study/", "news-rag/", "wrangler.et-telecalling.jsonc",
-        "api/_live-rag.js", "api/_rag-engine.js", "api/_times-rag-corpus.js",
-        "assets/adaptive-assistant.js", "assets/brand-responsive.css",
-        "assets/et-storefront-responsive.css", "assets/et-telecalling-experience.css",
-        "assets/study-cinema.css", "assets/study-cinema.js",
-        "assets/lifecycle-os/analyse-640.webp", "assets/lifecycle-os/plan-640.webp",
-        "assets/prototype-visuals/loosenup.png", "assets/prototype-visuals/parwah-care.png",
-        "assets/prototype-visuals/parwah.webp", "assets/prototype-visuals/telesuite.png",
-        "icons/interview-et.svg", "icons/interview-times-health.svg"
+        "et-*.html",
+        "toi-*.html",
+        "times-health-interview.html",
+        "parwah-toi-integration.html",
+        "ET_Study/",
+        "TimesHealth_Study/",
+        "news-rag/",
+        "wrangler.et-telecalling.jsonc",
+        "api/_live-rag.js",
+        "api/_rag-engine.js",
+        "api/_times-rag-corpus.js",
+        "assets/adaptive-assistant.js",
+        "assets/brand-responsive.css",
+        "assets/et-storefront-responsive.css",
+        "assets/et-telecalling-experience.css",
+        "assets/study-cinema.css",
+        "assets/study-cinema.js",
+        "assets/lifecycle-os/analyse-640.webp",
+        "assets/lifecycle-os/plan-640.webp",
+        "assets/prototype-visuals/loosenup.png",
+        "assets/prototype-visuals/parwah-care.png",
+        "assets/prototype-visuals/parwah.webp",
+        "assets/prototype-visuals/telesuite.png",
+        "icons/interview-et.svg",
+        "icons/interview-times-health.svg"
       ],
       "exclude": []
     },
@@ -25,19 +40,54 @@
       "name": "AI TeleSuite (ET Prime and TOI+ telesales workspace)",
       "repo": "Anchit-AI-Hustle/AI-TeleSuite",
       "dest": "projects/ai-telesuite",
-      "include": ["*"],
+      "include": [
+        "*"
+      ],
       "exclude": [
-        ".github/", "docs/archive/", "cleanup-git-history.sh", "quota-upgrade-guide.sh",
-        "scripts/auto-commit.js", "scripts/auto-deploy.js"
+        ".github/",
+        "docs/archive/",
+        "cleanup-git-history.sh",
+        "quota-upgrade-guide.sh",
+        "scripts/auto-commit.js",
+        "scripts/auto-deploy.js"
       ]
     },
     {
       "id": "times-health",
-      "name": "Times Health+ product concept (consolidates TH-LifeEngine)",
+      "name": "Times Health+ all-in-one app (current version)",
       "repo": "Anchit-AI-Hustle/all-in-one-health",
       "dest": "projects/times-health",
-      "include": ["*"],
-      "exclude": [".github/"]
+      "include": [
+        "*"
+      ],
+      "exclude": [
+        ".github/"
+      ]
+    },
+    {
+      "id": "th-lifeengine",
+      "name": "TH-LifeEngine (earlier Times Health+ app with plan generation)",
+      "repo": "Anchit-AI-Hustle/TH-LifeEngine",
+      "dest": "projects/th-lifeengine",
+      "include": [
+        "*"
+      ],
+      "exclude": [
+        ".github/",
+        "docs/archive/",
+        ".env.example",
+        ".env.template",
+        ".env.production",
+        "🔒_START_HERE.txt",
+        "auto-commit.sh",
+        "redact-keys.sh",
+        "setup-security.sh",
+        "setup-vercel-github.sh",
+        "scripts/auto-commit.sh",
+        "scripts/setup-auto-commit.sh",
+        "scripts/watch-and-commit.sh",
+        "scripts/deploy.js"
+      ]
     }
   ]
 }

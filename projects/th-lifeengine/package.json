@@ -1,0 +1,53 @@
+{
+  "name": "th-lifeengine-plus",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "deploy": "node scripts/deploy.js",
+    "build:deploy": "npm run build && npm run deploy post-build",
+    "dev:deploy": "next dev & node scripts/deploy.js watch",
+    "dev:auto": "npm run dev:deploy",
+    "commit": "bash scripts/auto-commit.sh",
+    "setup:auto": "bash scripts/setup-auto-commit.sh",
+    "auto-commit": "bash scripts/auto-commit.sh",
+    "watch:commit": "bash scripts/watch-and-commit.sh",
+    "dev:watch": "npm run dev & npm run watch:commit"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@supabase/supabase-js": "^2.119.0",
+    "@types/pg": "^8.23.1",
+    "@types/uuid": "^11.0.0",
+    "@vercel/blob": "^2.9.0",
+    "clsx": "^2.1.1",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.77.0",
+    "next": "^16.5.0",
+    "openai": "^7.71.0",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "swr": "^2.5.1",
+    "uuid": "^14.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.6.2",
+    "postcss": "^8.5.31",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^7.0.2"
+  }
+}

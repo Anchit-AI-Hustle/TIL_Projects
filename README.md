@@ -9,7 +9,8 @@ Product concepts for The Economic Times, The Times of India and Times Health+, i
 | `db/schema.sql` | Postgres tables and row level security for My Agents |
 | `web` | The Times pages from the portfolio: plan desk, news backend, ET and TOI studies and concepts |
 | `projects/ai-telesuite` | AI TeleSuite, the telesales workspace |
-| `projects/times-health` | Times Health+ app concept |
+| `projects/times-health` | Times Health+ all-in-one app, the current version |
+| `projects/th-lifeengine` | TH-LifeEngine, the earlier Times Health+ app with plan generation |
 
 ## Run it
 
