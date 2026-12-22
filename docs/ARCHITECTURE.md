@@ -43,7 +43,9 @@ Preview and run call the same engine. A preview therefore cannot promise an aler
 
 - **iMessage:** Apple has no open API for sending alerts. A business needs Apple Messages for Business, normally through an approved provider, with Apple's approval and the reader's opt-in. Treat RCS as the first real channel. Confirm current terms with a provider before promising iMessage.
 - **RCS:** needs a verified sender and carrier approval. Twilio documents support on Android and on iOS 18 or later, with SMS fallback. Coverage on Indian carriers is not verified here.
-- **Materiality score:** the feeds do not supply one. Sample stories carry a fixed score. Step 2 must define how a real score is computed, and it needs checking against editors' judgement.
+- **Materiality score:** the feeds do not supply one. Sample stories carry a fixed score. `scoreMateriality` gives other stories one from their sources, price move and urgency. Its weights are a starting judgement and need checking against editors' choices.
+- **Fact check:** it rejects figures and names that are not in the story, and falls back to the story's own words. It cannot catch a wrong verb, such as "raised" for "cut".
+- **Morning briefs:** each story is prepared as its own alert. Grouping them into one brief comes with the scheduler in Step 3.
 - **Zero cannibalization** is a goal, not a result. It needs a holdout test comparing in-app sessions with and without alerts.
 
 ## Files
@@ -55,14 +57,18 @@ apps/my-agents/
   app/api/health/route.ts          Which settings are present           done
   app/api/agents/route.ts          List and create                      Step 3
   app/api/agents/[id]/route.ts     Update and delete                    Step 3
-  app/api/agents/preview/route.ts  Evaluate a story, return the alert   Step 2
+  app/api/agents/preview/route.ts  Evaluate stories, return the alerts  done
   app/api/agents/run/route.ts      Run agents, write alert logs         Step 3
   lib/env.ts                       Checked settings                     done
 packages/agent-engine/
   src/types.ts                     Shared contract                      done
   src/templates.ts                 Three starter templates              done
   src/fixtures.ts                  Sample stories, expected outcomes    done
-  src/{rules,entities,materiality,summary,deeplink,pipeline}.ts         Step 2
+  src/match.ts                     Whole-word text matching             done
+  src/evaluate.ts                  Scope, rules, entities, materiality  done
+  src/materiality.ts               Score for feeds that lack one        done
+  src/summary.ts                   2-3 lines and the fact check         done
+  src/alert.ts                     Pipeline, channels, deep links       done
 db/schema.sql                      Tables and access rules              done
 ```
 
@@ -71,7 +77,7 @@ The spec's tables gain a few columns: `scope_topics` (what a single or combined 
 ## Steps
 
 1. **Setup (done).** Contract, templates, sample stories, schema, settings, `GET /api/templates`.
-2. **Engine.** Rule evaluator, entity matcher, materiality gate, 2 to 3 line summary, preview endpoint. Finished when every pair in `EXPECTED` matches.
+2. **Engine (done).** Rule evaluator, entity matcher, materiality gate, 2 to 3 line summary, preview endpoint. Every pair in `EXPECTED` matches. The preview is public, so it uses the story's own words; the model-written version is added with the protected run endpoint in Step 3.
 3. **Interface.** Dual-mode header, templates, rule builder, phone preview, agent list, delivery log.
 4. **Deep links.** `?tab=<assistant>&agent_id=&story_id=&prompt=` opens the thread with context. The live plan desk needs a small change to read the last three.
 5. **Verify.** Browser tests at 390, 820 and 1440, then deploy.
