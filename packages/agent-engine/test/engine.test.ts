@@ -96,7 +96,7 @@ test('a written alert with invented facts, wrong length or no sample label is re
     [[good[0]!, 'Infosys gained.'], /^"Infosys" is not/],
     [[good[0]!], /^Has 1 lines/],
     [[...good, 'Liquidity.', 'Liquidity.'], /^Has 4 lines/],
-    [[good[0]!, 'one\ntwo'], /^A line is empty, broken/],
+    [[good[0]!, 'repo rate\nliquidity'], /^A line is empty, broken/],
     [['RBI cuts repo rate', good[1]!], /not labelled/],
   ];
   for (const [lines, reason] of bad) {
