@@ -1,0 +1,50 @@
+.root{display:grid;gap:18px;max-width:920px;margin:0 auto;padding:clamp(16px,3vw,28px);color:var(--ink,#18342f)}
+.header{display:flex;align-items:center;gap:16px;padding:18px 0}
+.avatar{display:grid;place-items:center;width:58px;height:58px;flex:none;border-radius:18px;background:linear-gradient(135deg,#dff3e9,#b7dfd1);color:#164b3e;font-size:25px;font-weight:800}
+.header h2{margin:3px 0;font-size:clamp(22px,4vw,30px);letter-spacing:-.03em}
+.header p{margin:3px 0;color:var(--muted,#63766f);line-height:1.5}
+.kicker{font-size:11px!important;font-weight:800;letter-spacing:.12em;color:#27765f!important}
+.panel{padding:clamp(16px,3vw,24px);border:1px solid #dfe9e4;border-radius:20px;background:#fff;box-shadow:0 8px 28px #173e3010}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.steps span{padding:8px 12px;border-radius:999px;background:#f1f5f2;color:#66756f;font-size:13px;font-weight:700}
+.steps span[aria-current=step]{background:#dff1e8;color:#15543f}
+.form{display:grid;gap:11px}
+.form>label,.form legend{font-weight:700;font-size:14px}
+.form input:not([type=checkbox]),.form select{width:100%;min-height:46px;border:1px solid #cbd8d1;border-radius:11px;padding:10px 12px;background:#fff;color:#1d332d;font:inherit}
+.form fieldset{border:0;padding:0;margin:10px 0}
+.form legend{margin-bottom:10px}
+.form legend small{display:block;margin-top:4px;color:#6b7a74;font-weight:400}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.choices label{display:flex;align-items:center;gap:9px;min-height:44px;padding:9px 11px;border:1px solid #dce7e1;border-radius:11px;font-size:13px}
+.choices input{width:17px;height:17px;accent-color:#24765c}
+.hint,.disclaimer{font-size:12px;line-height:1.6;color:#66766f}
+.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+.actions button,.edit{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 15px;border:0;border-radius:11px;background:#145c47;color:#fff;font-weight:700;cursor:pointer}
+.actions .secondary{background:#edf3ef;color:#31564a}
+.actions button:disabled{opacity:.55;cursor:not-allowed}
+.profileSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.profileSummary div{display:grid;gap:5px;padding:12px;border-radius:12px;background:#f6f9f7}
+.profileSummary span{font-size:12px;color:#6c7d75}
+.profileSummary strong{font-size:14px}
+.summaryGroup{margin-top:18px}
+.summaryGroup h3{font-size:14px;margin:0 0 6px}
+.summaryGroup p{font-size:13px;line-height:1.6;color:#5e7168;margin:0}
+.edit{margin-top:18px;background:#edf4f0;color:#285544}
+.sectionHead{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.sectionHead h3{font-size:21px;margin:3px 0 6px}
+.sectionHead p{font-size:13px;line-height:1.5;color:#64756e;margin:0}
+.connectionList{display:grid;gap:10px;margin-top:18px}
+.connection{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px;border:1px solid #e3ebe6;border-radius:14px}
+.connectionIcon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#eef5f1;color:#28614e}
+.connectionCopy{display:grid;gap:4px;min-width:0}
+.connectionCopy strong{font-size:14px}
+.connectionCopy span{font-size:12px;line-height:1.45;color:#697a72}
+.status,.locked{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#6d776f;white-space:nowrap}
+.connectLink{grid-column:2/4;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#146448;text-decoration:none}
+.privacy{display:flex;align-items:flex-start;gap:8px;margin:16px 0 0;padding:12px;border-radius:12px;background:#f4f7f5;color:#53665d;font-size:12px;line-height:1.6}
+.privacy svg{flex:none;margin-top:1px}
+.success,.error{padding:11px 13px;border-radius:11px;font-size:13px}
+.success{background:#edf8f1;color:#216343}
+.error{background:#fff1ef;color:#9b332c}
+.disclaimer{margin:0}
+@media(max-width:560px){.connection{grid-template-columns:38px minmax(0,1fr)}.status,.locked{grid-column:2}.connectLink{grid-column:2}.sectionHead{align-items:center}}

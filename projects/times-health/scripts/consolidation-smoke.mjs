@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import {mkdir} from "node:fs/promises";
+import {chromium,devices} from "playwright";
+const origin=process.env.HEALTH_TEST_ORIGIN||"http://127.0.0.1:3000";
+await mkdir("health-qa/consolidation",{recursive:true});const browser=await chromium.launch();
+try{for(const [name,cfg] of [["desktop",{viewport:{width:1440,height:960}}],["iPhone",devices["iPhone 13"]],["Android",devices["Pixel 7"]],["tablet",devices["iPad Pro 11"]]]){
+ const {defaultBrowserType,...settings}=cfg;const context=await browser.newContext({...settings,reducedMotion:"no-preference",recordVideo:{dir:"health-qa/consolidation/"+name+"/video"}});const page=await context.newPage();await page.goto(origin+"/");await page.locator("[data-living-intro]").waitFor();assert.equal(await page.locator("[data-daily-hub]").count(),1);assert.equal(await page.locator("[data-acquisition-promotion],[data-install-top-cta]").count(),0);
+ await page.locator('[data-visual-mode="cinematic"]').waitFor();assert.equal(await page.getByText("Visual preferences",{exact:true}).count(),0);const expectedPhase=await page.evaluate(()=>{const h=new Date().getHours();return h>=5&&h<12?"morning":h>=12&&h<17?"afternoon":h>=17&&h<21?"evening":"night"});await page.locator('[data-day-phase="'+expectedPhase+'"]').waitFor();await page.evaluate(()=>localStorage.setItem("times-health-visual-preferences-v1",JSON.stringify({phase:"night",mode:"essential"})));await page.reload();await page.locator('[data-visual-mode="cinematic"][data-day-phase="'+expectedPhase+'"]').waitFor();await page.emulateMedia({reducedMotion:"reduce"});await page.locator('[data-visual-mode="essential"]').waitFor();assert.equal(await page.locator('[data-cinema-running="true"]').count(),0);await page.screenshot({path:"health-qa/consolidation/"+name+"/home.png",fullPage:true});
+ if (name === "iPhone") {
+  const launcher = page.getByRole("button", {name:"Open Disha assistant"});
+  await launcher.click();
+  const panel = page.getByRole("region", {name:"Disha health assistant"});
+  await panel.getByLabel("Ask Disha").waitFor();
+  await panel.getByRole("button", {name:"Half marathon training"}).click();
+  const runningSource = panel.getByRole("link", {name:"NHS Couch to 5K"});
+  await runningSource.waitFor();
+  const openRunning = runningSource.locator("..").getByRole("link", {name:"Open feature"});
+  assert.equal(await openRunning.getAttribute("href"), "/times-health/run");
+  await panel.getByRole("button", {name:"New conversation"}).click();
+  await panel.getByLabel("Ask Disha").fill("Help me set my daily routine");
+  await panel.getByLabel("Ask Disha").press("Enter");
+  await panel.getByText(/What time do you usually wake up and go to bed/).waitFor();
+  await panel.getByLabel("Ask Disha").fill("I wake at 6:30 am and sleep at 10:30 pm");
+  await panel.getByLabel("Ask Disha").press("Enter");
+  const saveRoutine = panel.getByRole("button", {name:"Save my routine",exact:true});
+  await saveRoutine.waitFor();
+  await panel.getByText(/movement at 07:15, hydration at 08:00, and a wind-down routine at 22:00/).waitFor();
+  await saveRoutine.click();
+  await panel.getByText(/Your three reminders were saved on this device/).waitFor();
+  const savedRoutine = await page.evaluate(() => JSON.parse(localStorage.getItem("th-personal-care-v1") || "null"));
+  assert.equal(savedRoutine.move.time,"07:15");
+  assert.equal(savedRoutine.water.time,"08:00");
+  assert.equal(savedRoutine.sleep.time,"22:00");
+  assert.equal(savedRoutine.medicine.enabled,false);
+  assert.equal(savedRoutine.bp.enabled,false);
+  await page.goto(origin + "/times-health/play");
+  const play = page.locator("[data-sports-play]");
+  await play.waitFor();
+  await play.getByLabel("Choose a sport").selectOption("Football");
+  await play.getByLabel("City or neighbourhood").fill("Noida");
+  await play.getByLabel("Date").fill("2099-01-01");
+  await play.getByLabel("Preferred start time").fill("19:00");
+  await play.getByLabel("Players").fill("8");
+  await play.getByLabel("Optional total budget (₹)").fill("2400");
+  await play.getByRole("button", {name:/Save game plan/}).click();
+  await play.getByText(/Game plan saved on this device/).waitFor();
+  const savedGames = await page.evaluate(() => JSON.parse(localStorage.getItem("times-health-play-plans-v1") || "[]"));
+  assert.equal(savedGames[0].sport,"Football");
+  assert.equal(savedGames[0].city,"Noida");
+  assert.equal(savedGames[0].players,8);
+  assert.equal(savedGames[0].budget,"2400");
+  await play.getByRole("heading", {name:"Hudle"}).waitFor();
+  await play.getByRole("heading", {name:"Huddle Arena"}).waitFor();
+  await play.getByLabel("Filter city").selectOption("Ahmedabad");
+  await play.getByRole("heading", {name:"Motera"}).waitFor();
+  await play.getByRole("heading", {name:"Satellite"}).waitFor();
+  assert.equal(await play.getByRole("heading", {name:"Chhedanagar"}).count(),0);
+  assert.equal(await play.getByRole("link", {name:/Call \+91 72278 90349/}).getAttribute("href"),"tel:+917227890349");
+
+
+  await panel.getByLabel("Ask Disha").press("Escape");
+  await panel.waitFor({state:"detached"});
+  await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open Disha assistant");
+
+  await page.goto(origin + "/times-health/run");
+  await launcher.waitFor();
+  const request = page.request;
+  const urgent = await request.post(origin + "/api/disha", {data:{question:"Chest pain and running"}});
+  assert.equal(urgent.status(), 200);
+  assert.equal(urgent.headers()["cache-control"], "no-store");
+  const urgentReply = await urgent.json();
+  assert.equal(urgentReply.mode, "urgent");
+  assert.deepEqual(urgentReply.sources, []);
+  const oversized = await request.post(origin + "/api/disha", {data:{question:"é".repeat(3000)}});
+  assert.equal(oversized.status(), 413);
+  const malformed = await request.post(origin + "/api/disha", {data:"{",headers:{"content-type":"application/json"}});
+  assert.equal(malformed.status(), 400);
+  await page.goto(origin + "/");
+ }
+ await page.getByRole("link",{name:"My Wellbeing",exact:true}).click();await page.locator("[data-wellbeing-companion]").waitFor();const personal=page.locator("[data-personal-care]");await personal.waitFor();await personal.locator("[data-reminders-empty]").waitFor();await personal.locator("[data-bp-empty]").waitFor();await personal.getByRole("checkbox",{name:"Movement break",exact:true}).check();await personal.getByRole("button",{name:"Save reminder schedule",exact:true}).click();await personal.getByText("Preferences saved.",{exact:false}).waitFor();const reminders=page.waitForEvent("download");await personal.getByRole("button",{name:"Export reminders to calendar (.ics)",exact:true}).click();assert.equal((await reminders).suggestedFilename(),"times-health-reminders.ics");await personal.getByLabel("Systolic (mmHg)").fill("118");await personal.getByLabel("Diastolic (mmHg)").fill("78");await personal.getByRole("button",{name:"Save cuff reading",exact:true}).click();await personal.getByText("118/78 mmHg",{exact:true}).waitFor();await page.reload();await page.locator("[data-personal-care]").getByText("118/78 mmHg",{exact:true}).waitFor();await page.locator("[data-personal-care]").getByRole("button",{name:"Remove reading",exact:true}).click();await page.getByRole("button",{name:"Manage stress",exact:true}).click();await page.getByRole("link",{name:"Start a guided relaxation break"}).waitFor();await page.getByLabel("Or describe what you need").fill("I want to sleep better and exercise");await page.getByRole("button",{name:"Find relevant support"}).click();await page.getByRole("link",{name:"Explore yoga programmes"}).waitFor();await page.getByLabel("Or describe what you need").fill("chest pain");await page.getByRole("button",{name:"Find relevant support"}).click();await page.getByRole("heading",{name:"Seek immediate help"}).waitFor();await page.route("**/api/account",async route=>{if(route.request().method()==="GET")await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({configured:true,signedIn:true,phoneLast4:"0001",phoneVerified:false})});else await route.continue()});await page.goto(origin+"/times-health/account");await page.locator("[data-account-home]").waitFor();await page.getByRole("heading",{name:"Your health workspace",exact:true}).waitFor();for(const label of ["Health tracker","My Wellbeing","Yoga & mobility","Running & races","Nutrition","Family care","Mental wellbeing","My routine"])await page.locator("[data-account-home]").getByRole("link",{name:new RegExp(label)}).waitFor();await page.locator("[data-account-data-boundary]").getByText(/not synced to this preview account/i).waitFor();await page.unroute("**/api/account");await page.goto(origin+"/");await page.getByRole("link",{name:"Sign in or sign up",exact:true}).click();await page.locator("[data-account-experience]").waitFor();await page.getByRole("button",{name:"Sign up",exact:true}).click();await page.getByLabel("Mobile number (+91)",{exact:true}).waitFor();await page.getByLabel("Create four-digit PIN",{exact:true}).waitFor();await page.getByLabel("Confirm PIN",{exact:true}).waitFor();const authStatus=await (await page.request.get(origin+"/api/account")).json();if(!authStatus.configured){assert.equal(authStatus.signedIn,false);await page.getByText("Account service is unavailable.",{exact:false}).waitFor();assert.ok(await page.getByRole("button",{name:"Create account",exact:true}).isDisabled());}await page.locator("[data-account-experience]").getByRole("button",{name:"Sign in",exact:true}).first().click();await page.getByLabel("Four-digit PIN",{exact:true}).waitFor();await page.getByRole("link",{name:"Continue browsing without signing in"}).click();await page.locator("[data-daily-hub]").waitFor();const daily=page.locator("[data-activity-dashboard]");await daily.waitFor();await daily.locator("[data-activity-empty]").waitFor();await daily.getByRole("button",{name:"Log activity / edit goals"}).click();await daily.getByLabel("Steps (steps)",{exact:true}).fill("4200");await daily.getByLabel("Active calories (kcal)",{exact:true}).fill("210");await daily.getByRole("button",{name:"Save today\u0027s manual activity"}).click();await daily.getByText("4,200",{exact:false}).first().waitFor();await page.reload();await page.locator("[data-activity-dashboard]").getByText("4,200",{exact:false}).first().waitFor();await page.goto(origin+"/times-health/loosenup");const start=page.getByRole("button",{name:"Start two-minute break",exact:true});await start.click();await page.locator('[data-session-state="running"]').waitFor();assert.equal(await page.locator('[data-breath-active="true"]').count(),0);await page.getByRole("button",{name:"Pause",exact:true}).click();await page.locator('[data-session-state="paused"]').waitFor();await page.screenshot({path:"health-qa/consolidation/"+name+"/calm.png",fullPage:true});await context.close();console.log("PASS "+name+" automatic cinematic defaults, reduced motion, daily hub, pause and no acquisition");
+}}finally{await browser.close()}

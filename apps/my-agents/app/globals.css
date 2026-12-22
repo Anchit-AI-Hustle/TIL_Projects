@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #faf6ef;
+  --color-surface: #fffdf9;
+  --color-ink: #1a1d21;
+  --color-muted: #5b5f66;
+  --color-rule: #e3dccf;
+  --color-crimson: #b3262e;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+body { background: var(--color-canvas); color: var(--color-ink); }

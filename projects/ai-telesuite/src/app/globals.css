@@ -1,0 +1,223 @@
+@import 'tailwindcss';
+
+@plugin 'tailwindcss-animate';
+
+@custom-variant dark (&:is(.dark *));
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  @media (width >= --theme(--breakpoint-sm)) {
+    max-width: none;
+  }
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+@theme {
+  /* Tailwind 4.3 changed the default sans stack; keep the one this app
+     was designed with (Tailwind 3's), so nothing looks different. */
+  --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@layer utilities {
+  body {
+    font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  }
+}
+
+@layer base {
+  :root {
+    --background: 192 67% 94%; /* Light Blue (#E5F5F9) */
+    --foreground: 200 10% 25%; /* Darker gray for readability */
+    --card: 0 0% 100%;
+    --card-foreground: 200 10% 25%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 200 10% 25%;
+    --primary: 197 74% 52%; /* Vibrant Blue (#29ABE2) */
+    --primary-foreground: 0 0% 100%; /* White */
+    --secondary: 192 45% 90%; /* Lighter shade of background for secondary elements */
+    --secondary-foreground: 200 12% 20%;
+    --muted: 192 35% 88%;
+    --muted-foreground: 200 14% 38%;
+    --accent: 36 100% 63%; /* Warm Orange (#FFB347) */
+    --accent-foreground: 24 95% 15%; /* Dark brown/black for readability on orange */
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 192 28% 78%; /* Crisp subtle border for definition */
+    --input: 192 26% 72%; /* Visible border for form inputs and selects */
+    --input-border: 192 26% 72%; /* Border for inputs */
+    --ring: 197 74% 52%; /* Primary color for rings */
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
+
+    /* Sidebar specific vars, aligning with the main theme */
+    --sidebar-background: 200 20% 96%; /* Slightly off-white/light-gray for sidebar */
+    --sidebar-foreground: 200 10% 25%;
+    --sidebar-primary: 197 74% 52%; /* Use main primary */
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 36 100% 63%; /* Use main accent */
+    --sidebar-accent-foreground: 24 95% 15%;
+    --sidebar-border: 200 15% 88%;
+    --sidebar-ring: 197 74% 52%;
+  }
+  .dark {
+    /* Keeping dark mode variables as a fallback, though the app is light-themed */
+    --background: 200 10% 10%;
+    --foreground: 192 67% 94%;
+    --card: 200 10% 10%;
+    --card-foreground: 192 67% 94%;
+    --popover: 200 10% 10%;
+    --popover-foreground: 192 67% 94%;
+    --primary: 197 74% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 200 10% 15%;
+    --secondary-foreground: 192 67% 94%;
+    --muted: 200 10% 15%;
+    --muted-foreground: 192 50% 70%;
+    --accent: 36 100% 63%;
+    --accent-foreground: 24 95% 15%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 200 10% 20%;
+    --input: 200 10% 15%;
+    --input-border: 200 10% 25%;
+    --ring: 197 74% 52%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    
+    --sidebar-background: 200 10% 12%;
+    --sidebar-foreground: 192 67% 94%;
+    --sidebar-primary: 197 74% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 36 100% 63%;
+    --sidebar-accent-foreground: 24 95% 15%;
+    --sidebar-border: 200 10% 20%;
+    --sidebar-ring: 197 74% 52%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* Custom scrollbar for webkit browsers */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-muted/50;
+    border-radius: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-primary/50;
+    border-radius: 10px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-primary/70;
+  }
+}
+
+/* Tailwind 3's space-y, kept: v4 moved the gap to the bottom of each child,
+   and a <label> (inline) drops a bottom margin, so every label sat 4-8px
+   closer to its field than it was designed to. The gap goes back on the top
+   of each following sibling, exactly as in v3. */
+@utility space-y-* {
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-top: calc(var(--spacing) * --value(integer, number));
+  }
+  /* One element's worth of specificity: beats v4's :where() rule, loses to
+     any mb-* class a child sets itself. */
+  :where(& > :not(:last-child)):is(html *) {
+    margin-block-end: 0;
+  }
+}
+
+/* Tailwind 4's base styles strip the file button's own padding; Tailwind 3
+   kept the browser's, which is how "Choose Files" was designed to sit. */
+@layer base {
+  ::file-selector-button {
+    padding: 1px 6px;
+  }
+}

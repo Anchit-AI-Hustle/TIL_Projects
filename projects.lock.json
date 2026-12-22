@@ -1,0 +1,17 @@
+{
+  "portfolio-times": {
+    "repo": "Anchit-AI-Hustle/Anchit-Work-Portfolio",
+    "commit": "3f0baf6f85233047e959519bb7261e83f1f5d139",
+    "files": 114
+  },
+  "ai-telesuite": {
+    "repo": "Anchit-AI-Hustle/AI-TeleSuite",
+    "commit": "4145dc81109ec5e335539162a5ae4f02ae2dce26",
+    "files": 411
+  },
+  "times-health": {
+    "repo": "Anchit-AI-Hustle/all-in-one-health",
+    "commit": "ee9fd915e888ad7e1b6e30f4d2daec00cdc6e3d1",
+    "files": 130
+  }
+}

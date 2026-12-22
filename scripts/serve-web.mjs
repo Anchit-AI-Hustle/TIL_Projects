@@ -1,0 +1,47 @@
+// Serves web/ with the clean URLs the live site uses, and the hub at /.
+// Portfolio pages that were not imported redirect to the live site.
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { dirname, extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const { liveOrigin } = JSON.parse(readFileSync(join(root, 'projects.manifest.json'), 'utf8'));
+const web = join(root, 'web');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+
+export async function resolveFile(pathname) {
+  let path;
+  try { path = decodeURIComponent(pathname); } catch { return null; }
+  if (path === '/') return join(root, 'hub/index.html');
+  const base = normalize(join(web, path));
+  if (!base.startsWith(web + sep)) return null;
+  for (const file of [base, `${base}.html`, join(base, 'index.html')]) {
+    if (await stat(file).then((s) => s.isFile(), () => false)) return file;
+  }
+  return null;
+}
+
+export const createWebServer = () => createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const file = await resolveFile(url.pathname);
+  if (file) {
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+    return res.end(await readFile(file));
+  }
+  if (/\/api\//.test(url.pathname)) {
+    res.writeHead(503, { 'content-type': 'application/json' });
+    return res.end('{"error":"The Times news backend is not running locally."}');
+  }
+  if (!extname(url.pathname)) {
+    res.writeHead(302, { location: liveOrigin + url.pathname + url.search });
+    return res.end();
+  }
+  res.writeHead(404).end('Not found');
+});
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const port = Number(process.env.PORT ?? 8080);
+  createWebServer().listen(port, () => console.log(`Times pages on http://localhost:${port}`));
+}

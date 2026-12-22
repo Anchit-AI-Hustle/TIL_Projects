@@ -1,0 +1,17 @@
+{
+  "appId": "com.anchittandon.timeshealth",
+  "appName": "Times Health+",
+  "webDir": "www",
+  "server": {
+    "url": "https://times-health.anchit-tandon.com/",
+    "cleartext": false
+  },
+  "backgroundColor": "#183b36",
+  "ios": {
+    "contentInset": "automatic"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "appendUserAgent": "TimesHealthNative/1.0"
+}

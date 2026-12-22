@@ -1,0 +1,7 @@
+/sw.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/install/times-health.mobileconfig
+  Cache-Control: no-store
+  Content-Type: application/x-apple-aspen-config
+  Content-Disposition: attachment; filename=times-health.mobileconfig

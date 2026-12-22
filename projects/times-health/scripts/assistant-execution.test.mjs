@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import {buildRoutineAction,timeAfter,planRoutineConversation} from "../app/lib/assistantExecution.ts";
+assert.equal(timeAfter("06:30",45),"07:15");
+assert.equal(timeAfter("00:15",-30),"23:45");
+const action=buildRoutineAction("06:30","22:30");
+assert.equal(action.type,"save_reminder_schedule");
+assert.equal(action.rules.move.time,"07:15");
+assert.equal(action.rules.water.time,"08:00");
+assert.equal(action.rules.sleep.time,"22:00");
+assert.equal(action.rules.medicine.enabled,false,"Medication reminders must never be inferred");
+assert.equal(action.rules.bp.enabled,false,"Clinical reminders must never be inferred");
+for(const [kind,rule] of Object.entries(action.rules)){assert.match(rule.time,/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/,kind+" must have a valid 24-hour time")}
+const first=planRoutineConversation(["hi can you help me set my daily routine"]);
+assert.equal(first.mode,"clarify","Routine intent should trigger a useful follow-up, not a generic tracker link");
+assert.match(first.answer,/wake up and go to bed/i);
+const second=planRoutineConversation(["hi can you help me set my daily routine","I wake at 6:30 am and sleep at 10:30 pm"]);
+assert.equal(second.mode,"action");
+assert.equal(second.action.rules.move.time,"07:15");
+assert.equal(second.action.rules.sleep.time,"22:00");
+const withoutSuffix=planRoutineConversation(["help me set my daily routine","I wake up at 6 and go to bed at 10"]);
+assert.equal(withoutSuffix.mode,"action");
+assert.equal(withoutSuffix.action.rules.move.time,"06:45","Wake times without a suffix default to morning");
+assert.equal(withoutSuffix.action.rules.sleep.time,"21:30","Bedtimes without a suffix default to evening");
+assert.equal(planRoutineConversation(["I am reading about daily routines"]),null,"Informational questions must not create action plans");
+console.log("Assistant execution tests passed: multi-turn planning, time arithmetic, schedule generation and safe reminder defaults.");

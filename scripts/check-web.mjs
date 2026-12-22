@@ -1,0 +1,27 @@
+// Every page the hub lists must load, and every local file those pages ask for must exist.
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createWebServer, resolveFile } from './serve-web.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const links = [...readFileSync(join(root, 'hub/index.html'), 'utf8').matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]);
+const server = createWebServer().listen(0);
+const origin = `http://localhost:${server.address().port}`;
+const problems = [];
+let assets = 0;
+for (const link of links) {
+  const file = await resolveFile(new URL(link, origin).pathname);
+  const res = await fetch(origin + link, { redirect: 'manual' });
+  if (!file || res.status !== 200) { problems.push(`${link}: status ${res.status}`); continue; }
+  const html = await res.text();
+  for (const [, ref] of html.matchAll(/<(?:script|img|link|source|video)\b[^>]*?\s(?:src|href|poster)="([^"]+)"/g)) {
+    const url = new URL(ref, origin + link);
+    if (url.origin !== origin || ref.startsWith('data:') || ref.includes("'")) continue;
+    assets += 1;
+    if (!(await resolveFile(url.pathname)) && /\.\w+$/.test(url.pathname)) problems.push(`${link}: missing ${url.pathname}`);
+  }
+}
+server.close();
+console.log(`${links.length} hub links, ${assets} local files checked, ${problems.length} problems`);
+if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }
