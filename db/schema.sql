@@ -11,7 +11,8 @@ create table agent_templates (
 
 create table agents (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  -- A signed-in user, or the random id in an anonymous visitor's cookie.
+  user_id uuid not null default auth.uid(),
   name text not null check (char_length(name) between 1 and 90),
   assistant_target text not null check (assistant_target in ('et', 'toi', 'health', 'marathon')),
   scope_type text not null check (scope_type in ('single', 'combined', 'domain')),
@@ -22,7 +23,9 @@ create table agents (
   cadence jsonb not null,
   channels text[] not null check (cardinality(channels) > 0 and channels <@ array['imessage_rcs', 'in_app']),
   is_active boolean not null default true,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  -- When a scheduled brief was last prepared.
+  last_run_at timestamptz
 );
 create index agents_user on agents (user_id, created_at desc);
 create index agents_active on agents (assistant_target) where is_active;
@@ -47,6 +50,8 @@ create index news_items_recent on news_items (source, published_at desc);
 
 create table alert_logs (
   id uuid primary key default gen_random_uuid(),
+  -- A brief covers several stories: one row each, sharing one message.
+  message_id uuid not null default gen_random_uuid(),
   agent_id uuid not null references agents (id) on delete cascade,
   news_item_id text not null references news_items (id) on delete cascade,
   channel text not null check (channel in ('imessage_rcs', 'in_app')),
@@ -57,6 +62,7 @@ create table alert_logs (
   -- One story reaches a reader once per channel, even if a run is repeated.
   unique (agent_id, news_item_id, channel)
 );
+create index alert_logs_message on alert_logs (message_id);
 
 alter table agent_templates enable row level security;
 alter table agents enable row level security;

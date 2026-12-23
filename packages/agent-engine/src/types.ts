@@ -124,7 +124,7 @@ export const NewsItem = z.object({
 });
 
 /** Pipeline order. An item that is not sent names the first stage that stopped it. */
-export const STAGES = ['scope', 'rules', 'entities', 'materiality', 'duplicate'] as const;
+export const STAGES = ['scope', 'rules', 'entities', 'materiality', 'duplicate', 'brief'] as const;
 export type Stage = (typeof STAGES)[number];
 export type Decision = { outcome: 'send' } | { outcome: 'suppress'; stage: Stage; reason: string };
 

@@ -41,7 +41,8 @@ test('every template and story pair has an expected outcome for Step 2', () => {
     assert.ok(Object.values(outcomes).includes('send'), `${template} must alert on something`);
   }
   const used = new Set(Object.values(EXPECTED).flatMap((o) => Object.values(o)));
-  for (const stage of STAGES) if (stage !== 'duplicate') assert.ok(used.has(stage), `no story is stopped at ${stage}`);
+  // These two depend on earlier sends or competing stories; engine.test.ts and batch.test.ts cover them.
+  for (const stage of STAGES) if (stage !== 'duplicate' && stage !== 'brief') assert.ok(used.has(stage), `no story is stopped at ${stage}`);
 });
 
 test('sample stories cannot be mistaken for real news', () => {

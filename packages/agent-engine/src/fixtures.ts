@@ -34,6 +34,8 @@ export const SAMPLE_NEWS: NewsItem[] = [
   item('guidance-cut', { headline: 'Sample Motors cuts full-year guidance', body: 'EBITDA missed estimates and shares fell.', topics: ['earnings'], entities: ['Sample Motors'], materialityScore: 88, sourceCount: 3, movePercent: -7.4, sentiment: 'negative' }),
   item('flat-earnings', { headline: 'Sample Cement earnings in line', body: 'EBITDA met estimates.', topics: ['earnings'], entities: ['Sample Cement'], materialityScore: 83, sourceCount: 3, movePercent: 0.4 }),
   item('metro-line', { source: 'toi', headline: 'City opens a new metro line', body: 'Services start on Monday.', topics: ['cities'], entities: ['Sample Metro'], materialityScore: 72, sourceCount: 2, sentiment: 'positive' }),
+  item('yoga-class', { source: 'health', headline: 'New evening yoga class added for beginners', body: 'The class runs three times a week.', topics: ['yoga'], entities: ['Sample Studio'], materialityScore: 71, sourceCount: 2, sentiment: 'positive' }),
+  item('race-date', { source: 'marathon', headline: 'Half marathon registration opens', body: 'Entries close in January. The route is unchanged.', topics: ['registration'], entities: ['Sample Half Marathon'], materialityScore: 76, sourceCount: 2, sentiment: 'positive' }),
 ];
 
 /**
@@ -43,15 +45,15 @@ export const SAMPLE_NEWS: NewsItem[] = [
 export const EXPECTED: Record<string, Record<string, 'send' | Stage>> = {
   'rbi-rates': {
     'rbi-cut': 'send', 'rbi-opinion': 'rules', 'rbi-minor': 'materiality', 'coop-bank-rate': 'entities',
-    'fab-subsidy': 'scope', 'fab-rumour': 'scope', 'guidance-cut': 'scope', 'flat-earnings': 'scope', 'metro-line': 'scope',
+    'fab-subsidy': 'scope', 'fab-rumour': 'scope', 'guidance-cut': 'scope', 'flat-earnings': 'scope', 'metro-line': 'scope', 'yoga-class': 'scope', 'race-date': 'scope',
   },
   'ai-capex': {
     'rbi-cut': 'scope', 'rbi-opinion': 'scope', 'rbi-minor': 'scope', 'coop-bank-rate': 'scope',
-    'fab-subsidy': 'send', 'fab-rumour': 'rules', 'guidance-cut': 'scope', 'flat-earnings': 'scope', 'metro-line': 'scope',
+    'fab-subsidy': 'send', 'fab-rumour': 'rules', 'guidance-cut': 'scope', 'flat-earnings': 'scope', 'metro-line': 'scope', 'yoga-class': 'scope', 'race-date': 'scope',
   },
   // rbi-minor mentions "guidance", so it passes the rules and is stopped by materiality.
   'markets-earnings': {
     'rbi-cut': 'rules', 'rbi-opinion': 'rules', 'rbi-minor': 'materiality', 'coop-bank-rate': 'rules',
-    'fab-subsidy': 'rules', 'fab-rumour': 'rules', 'guidance-cut': 'send', 'flat-earnings': 'materiality', 'metro-line': 'scope',
+    'fab-subsidy': 'rules', 'fab-rumour': 'rules', 'guidance-cut': 'send', 'flat-earnings': 'materiality', 'metro-line': 'scope', 'yoga-class': 'scope', 'race-date': 'scope',
   },
 };

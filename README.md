@@ -4,7 +4,7 @@ Product concepts for The Economic Times, The Times of India and Times Health+, i
 
 | Folder | What it is |
 | --- | --- |
-| `apps/my-agents` | My Agents: custom news agents (Next.js, in progress) |
+| `apps/my-agents` | My Agents: custom news agents (Next.js) |
 | `packages/agent-engine` | Rules, templates and test stories shared by the app and the news backend |
 | `db/schema.sql` | Postgres tables and row level security for My Agents |
 | `web` | The Times pages from the portfolio: plan desk, news backend, ET and TOI studies and concepts |

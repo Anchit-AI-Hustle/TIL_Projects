@@ -9,7 +9,7 @@ export function GET() {
     return Response.json({
       ok: true,
       databaseConfigured: Boolean(env.DATABASE_URL),
-      summariserConfigured: Boolean(env.ANTHROPIC_API_KEY),
+      summariserConfigured: Boolean(env.ANTHROPIC_API_KEY && env.ALERT_MODEL),
       delivery: env.DELIVERY_MODE,
     });
   } catch {

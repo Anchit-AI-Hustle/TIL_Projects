@@ -7,6 +7,7 @@ const Env = z
   .object({
     DATABASE_URL: optional,
     ANTHROPIC_API_KEY: optional,
+    ALERT_MODEL: optional,
     DELIVERY_MODE: optional.pipe(z.enum(['simulated', 'live']).default('simulated')),
     MESSAGING_WEBHOOK_URL: httpsUrl,
     MESSAGING_WEBHOOK_SECRET: optional,
