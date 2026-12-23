@@ -6,7 +6,7 @@ export const MAX_LINE = 140;
 const SAMPLE = '[Sample] ';
 
 const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
-function clip(text: string): string {
+export function clip(text: string): string {
   if (text.length <= MAX_LINE) return text;
   return `${text.slice(0, MAX_LINE - 1).replace(/\s+\S*$/, '')}…`;
 }

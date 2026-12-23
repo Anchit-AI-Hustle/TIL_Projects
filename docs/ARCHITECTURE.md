@@ -45,21 +45,30 @@ Preview and run call the same engine. A preview therefore cannot promise an aler
 - **RCS:** needs a verified sender and carrier approval. Twilio documents support on Android and on iOS 18 or later, with SMS fallback. Coverage on Indian carriers is not verified here.
 - **Materiality score:** the feeds do not supply one. Sample stories carry a fixed score. `scoreMateriality` gives other stories one from their sources, price move and urgency. Its weights are a starting judgement and need checking against editors' choices.
 - **Fact check:** it rejects figures and names that are not in the story, and falls back to the story's own words. It cannot catch a wrong verb, such as "raised" for "cut".
-- **Morning briefs:** each story is prepared as its own alert. Grouping them into one brief comes with the scheduler in Step 3.
+- **Daily briefs:** one message with up to three headlines, biggest first. The link opens the first story. A scheduler has to call the run endpoint; every 5 to 15 minutes is enough, and a late call still sends the brief once.
+- **Visitors:** there is no sign-in. An agent belongs to a random id in a cookie, so clearing cookies loses it. Add rate limiting at the host before opening this to the public.
+- **Phone numbers:** the app stores none. In live mode it posts a signed message to `MESSAGING_WEBHOOK_URL`, and the service behind it holds numbers and consent.
+- **Feeds:** none is connected. A scheduler posts stories to the run endpoint.
 - **Zero cannibalization** is a goal, not a result. It needs a holdout test comparing in-app sessions with and without alerts.
 
 ## Files
 
 ```text
 apps/my-agents/
-  app/page.tsx                     Step 1 screen; full My Agents view in Step 3
+  app/page.tsx                     The My Agents screen                 done
   app/api/templates/route.ts       GET templates                        done
   app/api/health/route.ts          Which settings are present           done
-  app/api/agents/route.ts          List and create                      Step 3
-  app/api/agents/[id]/route.ts     Update and delete                    Step 3
+  app/api/agents/route.ts          List and create                      done
+  app/api/agents/[id]/route.ts     Edit, pause and delete               done
   app/api/agents/preview/route.ts  Evaluate stories, return the alerts  done
-  app/api/agents/run/route.ts      Run agents, write alert logs         Step 3
+  app/api/agents/run/route.ts      Run agents, write alert logs         done
+  app/api/alerts/route.ts          The visitor's delivery log           done
+  components/                      Shell, builder, preview, agent list  done
   lib/env.ts                       Checked settings                     done
+  lib/store*.ts                    Memory and Postgres storage          done
+  lib/schedule.ts                  When a brief is due                  done
+  lib/deliver.ts                   Simulated or signed webhook          done
+  lib/writer.ts                    Model-written alerts, optional       done
 packages/agent-engine/
   src/types.ts                     Shared contract                      done
   src/templates.ts                 Three starter templates              done
@@ -69,6 +78,7 @@ packages/agent-engine/
   src/materiality.ts               Score for feeds that lack one        done
   src/summary.ts                   2-3 lines and the fact check         done
   src/alert.ts                     Pipeline, channels, deep links       done
+  src/batch.ts                     Many stories, one daily brief        done
 db/schema.sql                      Tables and access rules              done
 ```
 
@@ -77,7 +87,7 @@ The spec's tables gain a few columns: `scope_topics` (what a single or combined 
 ## Steps
 
 1. **Setup (done).** Contract, templates, sample stories, schema, settings, `GET /api/templates`.
-2. **Engine (done).** Rule evaluator, entity matcher, materiality gate, 2 to 3 line summary, preview endpoint. Every pair in `EXPECTED` matches. The preview is public, so it uses the story's own words; the model-written version is added with the protected run endpoint in Step 3.
-3. **Interface.** Dual-mode header, templates, rule builder, phone preview, agent list, delivery log.
+2. **Engine (done).** Rule evaluator, entity matcher, materiality gate, 2 to 3 line summary, preview endpoint. Every pair in `EXPECTED` matches. The preview is public, so it uses the story's own words.
+3. **Interface (done).** Dual-mode header, templates, rule builder, phone preview, saved agents, runs, delivery log. A visitor's run uses sample stories and is always simulated. A run with `CRON_SECRET` uses real stories, and can use model-written alerts.
 4. **Deep links.** `?tab=<assistant>&agent_id=&story_id=&prompt=` opens the thread with context. The live plan desk needs a small change to read the last three.
 5. **Verify.** Browser tests at 390, 820 and 1440, then deploy.

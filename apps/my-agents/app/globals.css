@@ -7,7 +7,12 @@
   --color-muted: #5b5f66;
   --color-rule: #e3dccf;
   --color-crimson: #b3262e;
+  --color-crimson-dark: #8f1d24;
+  --color-bubble: #ecebe8;
   --font-display: Georgia, "Times New Roman", serif;
 }
 
 body { background: var(--color-canvas); color: var(--color-ink); }
+
+:focus-visible { outline: 3px solid var(--color-crimson); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
