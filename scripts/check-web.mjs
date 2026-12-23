@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { createWebServer, resolveFile } from './serve-web.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const links = [...readFileSync(join(root, 'hub/index.html'), 'utf8').matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]);
+const { liveOrigin } = JSON.parse(readFileSync(join(root, 'projects.manifest.json'), 'utf8'));
+const hub = readFileSync(join(root, 'hub/index.html'), 'utf8');
+const links = [...hub.matchAll(/href="(https:[^"]+)"/g)].map((m) => new URL(m[1])).filter((u) => u.origin === liveOrigin).map((u) => u.pathname + u.search);
+for (const [, id] of hub.matchAll(/href="#([^"]+)"/g)) if (!hub.includes(`id="${id}"`)) throw new Error(`No section #${id}`);
 const server = createWebServer().listen(0);
 const origin = `http://localhost:${server.address().port}`;
 const problems = [];
