@@ -9,16 +9,18 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { liveOrigin } = JSON.parse(readFileSync(join(root, 'projects.manifest.json'), 'utf8'));
 const web = join(root, 'web');
+const hub = join(root, 'hub');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 
 export async function resolveFile(pathname) {
   let path;
   try { path = decodeURIComponent(pathname); } catch { return null; }
-  if (path === '/') return join(root, 'hub/index.html');
-  const base = normalize(join(web, path));
-  if (!base.startsWith(web + sep)) return null;
-  for (const file of [base, `${base}.html`, join(base, 'index.html')]) {
-    if (await stat(file).then((s) => s.isFile(), () => false)) return file;
+  for (const dir of [hub, web]) {
+    const base = normalize(join(dir, path));
+    if (base !== join(dir, '/') && !base.startsWith(dir + sep)) continue;
+    for (const file of [base, `${base}.html`, join(base, 'index.html')]) {
+      if (await stat(file).then((s) => s.isFile(), () => false)) return file;
+    }
   }
   return null;
 }
@@ -28,6 +30,8 @@ export const createWebServer = () => createServer(async (req, res) => {
   const file = await resolveFile(url.pathname);
   if (file) {
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+    // The hub links to the live site; locally its links open the copies in web/.
+    if (file === join(hub, 'index.html')) return res.end((await readFile(file, 'utf8')).replaceAll(`href="${liveOrigin}/`, 'href="/').replace('href="/">Portfolio', `href="${liveOrigin}/">Portfolio`));
     return res.end(await readFile(file));
   }
   if (/\/api\//.test(url.pathname)) {

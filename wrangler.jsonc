@@ -1,0 +1,9 @@
+{
+  // Publishes the listing page in hub/. Nothing else in this repository is deployed by it.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "til-projects",
+  "compatibility_date": "2026-12-17",
+  "assets": { "directory": "./hub", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "til-projects.anchit-tandon.com", "custom_domain": true }],
+  "workers_dev": true
+}
