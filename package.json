@@ -7,13 +7,16 @@
   },
   "workspaces": [
     "apps/my-agents",
+    "apps/et-markets-os",
     "packages/agent-engine"
   ],
   "scripts": {
     "dev": "npm run dev -w my-agents",
-    "build": "npm run build -w my-agents",
+    "dev:markets": "npm run dev -w et-markets-os",
+    "build": "npm run build -w my-agents && npm run build -w et-markets-os",
+    "build:markets": "npm run build -w et-markets-os",
     "typecheck": "npm run typecheck --workspaces",
-    "test": "node --test packages/agent-engine/test/*.test.ts apps/my-agents/test/*.test.ts scripts/*.test.mjs",
+    "test": "node --test packages/agent-engine/test/*.test.ts apps/my-agents/test/*.test.ts apps/et-markets-os/test/*.test.ts scripts/*.test.mjs",
     "web": "node scripts/serve-web.mjs",
     "check:web": "node scripts/check-web.mjs",
     "check:live": "node scripts/check-live.mjs",

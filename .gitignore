@@ -10,3 +10,5 @@ next-env.d.ts
 .DS_Store
 *.log
 .wrangler/
+.data/
+.open-next/
