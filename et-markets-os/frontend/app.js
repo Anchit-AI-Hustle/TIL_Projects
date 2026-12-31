@@ -1,7 +1,21 @@
 const API = "/api/et";
-const tiers = ["Beginner", "Amateur", "Pro", "Godmode"];
+const tiers = ["Explorer", "Beginner", "Amateur", "Intermediate", "Advanced", "Pro", "Expert", "Godmode"];
+const pillarRoutes = {
+  discovery: "/et-markets-os/discovery",
+  "research-hub": "/et-markets-os/research",
+  "portfolio-hub": "/et-markets-os/portfolio",
+  intelligence: "/et-markets-os/intelligence",
+  "asset-hubs": "/et-markets-os/assets",
+  wealth: "/et-markets-os/wealth"
+};
 const views = {
   overview: ["Overview", "A calmer start to the market day. One view, tuned to your decisions."],
+  discovery: ["Discovery & screeners", "Find companies, market movers and research ideas with inspectable filters."],
+  "research-hub": ["AI & deep research", "Move from a market signal to company context, evidence and learning."],
+  "portfolio-hub": ["Portfolio, tracking & alerts", "Track virtual holdings and bring important changes back to you."],
+  intelligence: ["Live market intelligence", "Read market breadth, sector moves and macro signals together."],
+  "asset-hubs": ["Multi-asset hubs", "Explore ten asset classes in one adaptive research workspace."],
+  wealth: ["ET editorial & wealth", "Connect market context with learning and everyday financial decisions."],
   feed: ["Adaptive feed", "Market news and context framed for your experience and investing mode."],
   screener: ["AI screener", "Start with an idea. Refine it with transparent, editable rules."],
   agents: ["Watch & agents", "Let meaningful price and news changes come back to you."],
@@ -14,6 +28,15 @@ const views = {
 };
 let profile = { tier: "Amateur", mode: "Investor", assets: ["Equities", "Mutual Funds", "ETFs"], subscription: "Free", researchMode: true };
 let currentView = "overview";
+const tierIndex = () => Math.max(0, tiers.indexOf(profile.tier));
+const starterTier = () => tierIndex() <= 1;
+const fundamentalsTier = () => tierIndex() <= 3;
+const themeClass = tier => `theme-${tier.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+const routeView = () => {
+  const view = Object.entries(pillarRoutes).find(([, path]) => path === location.pathname)?.[0]
+    || new URLSearchParams(location.search).get("view");
+  return Object.hasOwn(views, view) ? view : "overview";
+};
 const money = n => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const toast = message => {
@@ -36,23 +59,29 @@ const post = async (path, data) => {
 const heading = (title, desc, action = "") => `<div class="page-head"><div><span class="eyebrow">ET MARKETS OS / ${currentView.toUpperCase()}</span><h1>${title}</h1><p>${desc}</p></div>${action ? `<div class="head-actions">${action}</div>` : ""}</div>`;
 const panelTitle = (title, right = "") => `<div class="section-row"><h2>${title}</h2>${right}</div>`;
 function render() {
-  document.body.classList.toggle("theme-pro", profile.tier === "Pro");
-  document.body.classList.toggle("theme-godmode", profile.tier === "Godmode");
+  document.body.classList.remove(...tiers.map(themeClass));
+  document.body.classList.add(themeClass(profile.tier));
   document.querySelector("#section-label").textContent = views[currentView][0];
   document.querySelector("#tier-control").innerHTML = `${profile.tier}<span>⌄</span>`;
   document.querySelector("#research-state").textContent = profile.researchMode ? "ON" : "OFF";
   document.querySelector("#member-label").textContent = profile.subscription === "Pro" ? "ET Markets Pro" : "Free workspace";
   document.querySelectorAll(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === currentView));
-  const fn = { overview: renderOverview, feed: renderFeed, screener: renderScreener, agents: renderAgents, sandbox: renderSandbox, portfolio: renderPortfolio, markets: renderMarkets, research: renderResearch, membership: renderMembership, audit: renderAudit }[currentView];
+  const fn = {
+    overview: renderOverview, discovery: renderDiscovery, "research-hub": renderResearchHub,
+    "portfolio-hub": renderPortfolioHub, intelligence: renderIntelligence, "asset-hubs": renderAssetHubs,
+    wealth: renderWealth, feed: renderFeed, screener: renderScreener, agents: renderAgents,
+    sandbox: renderSandbox, portfolio: renderPortfolio, markets: renderMarkets, research: renderResearch,
+    membership: renderMembership, audit: renderAudit
+  }[currentView];
   fn();
 }
 function statCards(items) {
   return `<div class="grid stat-grid">${items.map(x => `<div class="panel stat"><label>${x[0]}</label><strong class="${x[3] || ""}">${x[1]}</strong><small>${x[2]}</small></div>`).join("")}</div>`;
 }
 function makeRows(rows, includeActions = true) {
-  const columns = profile.tier === "Beginner"
+  const columns = starterTier()
     ? [["company", "COMPANY"], ["price", "PRICE"], ["return5y", "5Y RETURN"], ["risk", "RISK TAG"], ["action", "LEARN MORE"]]
-    : profile.tier === "Amateur"
+    : fundamentalsTier()
       ? [["company", "COMPANY"], ["price", "PRICE"], ["change", "DAY"], ["pe", "PE"], ["roce", "ROCE"], ["debt", "DEBT / EQ"], ["promoter", "PROMOTER %"], ["risk", "RISK"], ["action", "RESEARCH"]]
       : [["company", "COMPANY"], ["price", "PRICE"], ["change", "DAY"], ["pe", "PE"], ["roce", "ROCE"], ["rsi", "RSI"], ["proximity", "52W PROX."], ["volume", "VOL SHOCK"], ["score", "AI SCORE"], ["risk", "RISK"], ["action", "RESEARCH"]];
   return `<div class="panel table-wrap"><table class="data-table"><thead><tr>${columns.map(([, label]) => `<th>${label}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${columns.map(([key]) => {
@@ -61,7 +90,7 @@ function makeRows(rows, includeActions = true) {
     if (key === "change") return `<td class="${r.change >= 0 ? "positive" : "negative"}">${r.change > 0 ? "+" : ""}${r.change}%</td>`;
     if (key === "return5y") return `<td>${r.return5y}%</td>`;
     if (key === "risk") return `<td><span class="tag ${r.risk === "Low" ? "green" : ""}">${escapeHTML(r.risk)}</span></td>`;
-    if (key === "action") return `<td>${includeActions ? `<button class="table-action" data-stock="${escapeHTML(r.symbol)}">${profile.tier === "Beginner" ? "Learn more" : "StockIQ ↗"}</button>` : "Not available"}</td>`;
+    if (key === "action") return `<td>${includeActions ? `<button class="table-action" data-stock="${escapeHTML(r.symbol)}">${starterTier() ? "Learn more" : "StockIQ ↗"}</button>` : "Not available"}</td>`;
     if (key === "pe") return `<td>${r.pe}</td>`;
     if (key === "roce") return `<td>${r.roce}%</td>`;
     if (key === "debt") return `<td>${r.debt}</td>`;
@@ -73,11 +102,101 @@ function makeRows(rows, includeActions = true) {
     return `<td>Not available</td>`;
   }).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
+function pillarLinks(items) {
+  return `<div class="grid pillar-links">${items.map(([title, detail, view, icon]) => `<button class="panel pillar-link" data-go="${view}"><span class="pillar-icon">${icon}</span><span><b>${title}</b><small>${detail}</small></span><span class="pillar-arrow">↗</span></button>`).join("")}</div>`;
+}
+async function renderDiscovery() {
+  const [screen, mood] = await Promise.all([get(`/screener?tier=${profile.tier}&query=`), get("/market-mood")]);
+  const movers = [...screen.rows].sort((a, b) => b.change - a.change);
+  document.querySelector("#view").innerHTML = heading("Discover the next signal", "Market movers, company screens and quick routes into deeper research.", `<button class="btn" data-go="screener">Build a screen ↗</button>`) +
+    statCards([["ADVANCES", mood.advances.toLocaleString("en-IN"), "Market breadth · sample", "positive"], ["TOP SAMPLE MOVER", `${movers[0]?.change > 0 ? "+" : ""}${movers[0]?.change ?? 0}%`, movers[0]?.company ?? "No matches", "positive"], ["52-WEEK HIGHS", mood.high52w, "Illustrative market count"], ["SCREENABLE COMPANIES", screen.rows.length, "Sample universe"]]) +
+    `<div class="section-row"><h2>Start with a market job</h2><span class="tag">DISCOVERY</span></div>` +
+    pillarLinks([
+      ["Fundamental screens", "ROCE, valuation, leverage and promoter filters", "screener", "◫"],
+      ["Technical & candlestick ideas", "Momentum, RSI and pattern watchlist", "screener", "⌁"],
+      ["Market statistics", "Gainers, losers, highs, lows and volume shocks", "markets", "▤"],
+      ["Big Bull portfolios", "Explore investor holdings as research leads", "portfolio-hub", "◌"],
+      ["Custom / My Screener", "Write rules in plain language and inspect matches", "screener", "⌕"],
+      ["IPO & new listings", "Track offer details and listing-day research", "asset-hubs", "↗"]
+    ]) +
+    `<div class="section-row"><h2>Sample market movers</h2><button class="text-link" data-go="screener">Open full screener →</button></div><div class="data-status"><span class="tag">SAMPLE UNIVERSE</span><span>Illustrative prices and filters, not live exchange data.</span></div>${makeRows(movers.slice(0, 5))}`;
+  bindView();
+}
+async function renderResearchHub() {
+  const feed = await get(`/feed?tier=${profile.tier}&mode=${profile.mode}&assets=${encodeURIComponent(profile.assets.join(","))}`);
+  document.querySelector("#view").innerHTML = heading("Research from signal to decision", "Company context, technical views and editorial depth in one adaptive research flow.", `<button class="btn secondary" data-action="architecture">How research fits together</button>`) +
+    `<div class="grid research-hero-grid"><article class="panel research-lead"><span class="tag red">ETSTOCKIQ · SAMPLE STORY</span><h2>${feed.stories[0].title}</h2><p>${feed.stories[0].summary}</p><div class="head-actions"><button class="btn" data-stock="${feed.stories[0].symbol}">Open 10-second story</button><button class="btn secondary" data-action="explain">Explain at my level</button></div></article><aside class="panel side-card"><span class="eyebrow">RESEARCH CHECKLIST</span><h2 class="serif-title">Evidence before conviction</h2><div class="market-row"><span>Business quality</span><b>ROCE · cash flow</b></div><div class="market-row"><span>Valuation</span><b>PE · growth</b></div><div class="market-row"><span>Risk watch</span><b>Debt · delivery</b></div><p>Use the source trail and latest filings before acting. Sample data is not a recommendation.</p></aside></div>` +
+    `<div class="section-row"><h2>Research tools</h2><span class="tag">ADAPTS TO ${profile.tier.toUpperCase()}</span></div>` +
+    pillarLinks([
+      ["ETStockIQ company story", "Bull / bear, management watch and trader levels", "screener", "◉"],
+      ["Stock Reports Plus", "Scores, report preview and research checklist", "audit", "▦"],
+      ["AI chart patterns", "Pattern watch with sample technical context", "screener", "⌁"],
+      ["In-built chart view", "Open a symbol and inspect available market context", "markets", "⌖"],
+      ["ET Prime deep dives", "Editorial context paired with company research", "wealth", "▤"],
+      ["Explain at my level", "Turn a live market concept into a short lesson", "sandbox", "✦"]
+    ]) +
+    `<div class="section-row"><h2>On your research feed</h2><button class="text-link" data-go="feed">Open adaptive feed →</button></div><div class="story-list">${feed.stories.map(storyCard).join("")}</div>`;
+  bindView();
+}
+async function renderPortfolioHub() {
+  const [portfolio, { alerts }] = await Promise.all([get("/sandbox/portfolio"), get("/alerts")]);
+  document.querySelector("#view").innerHTML = heading("Your portfolio, with context", "Virtual positions, alerts and a sample X-Ray. Broker connections remain a simulation.", `<button class="btn secondary" data-go="portfolio">Open portfolio X-Ray</button>`) +
+    statCards([["VIRTUAL HOLDINGS", portfolio.holdings.length, "No brokerage linked"], ["PAPER VALUE", money(portfolio.currentValue), "Sample quote marks"], ["ACTIVE ALERTS", alerts.length, "Private browser session"], ["LEARNING STREAK", `${profile.streak || 3} days`, "Rewards deliberate habits"]]) +
+    pillarLinks([
+      ["Portfolio X-Ray", "Allocation, weighted valuation and sample flags", "portfolio", "◌"],
+      ["Price & news agents", "Set a threshold or simulate a proactive alert", "agents", "↗"],
+      ["Paper trading & SIP", "Practice with dated trades and contribution math", "sandbox", "▤"],
+      ["Earnings calendar", "Review upcoming results before a portfolio event", "feed", "◷"]
+    ]) +
+    `<div class="grid overview-grid"><div class="panel side-card"><div class="section-row"><h2>Holdings snapshot</h2><span class="tag">SIMULATED</span></div>${portfolio.holdings.length ? makeRows(portfolio.holdings, false) : `<div class="empty">No virtual positions yet. Open the sandbox to add a sample holding.</div>`}</div><div class="panel side-card"><span class="eyebrow">NEXT STEP</span><h2 class="serif-title">${alerts.length ? "Review your alert rules" : "Choose one useful trigger"}</h2><p>Alerts are stored in your private browser session. Delivery previews are simulated.</p><button class="btn" data-go="agents">Manage alerts ↗</button></div></div>`;
+  bindView();
+}
+async function renderIntelligence() {
+  const mood = await get("/market-mood");
+  const sectors = [["IT", 1.2], ["Banks", 0.7], ["FMCG", 0.3], ["Pharma", 0.2], ["Auto", -0.4], ["Energy", -0.8]];
+  document.querySelector("#view").innerHTML = heading("Read the whole market", "Breadth, indices, flows and macro context in a single decision-support page.") +
+    statCards([["ADVANCES / DECLINES", `${mood.advances.toLocaleString("en-IN")} / ${mood.declines.toLocaleString("en-IN")}`, "Illustrative breadth"], ["52-WEEK HIGH / LOW", `${mood.high52w} / ${mood.low52w}`, "Sample market counts"], ["FII FLOWS", `₹${mood.fii.toLocaleString("en-IN")} Cr`, "Illustrative"], ["DII FLOWS", `₹${mood.dii.toLocaleString("en-IN")} Cr`, "Illustrative", "positive"]]) +
+    `<div class="grid intelligence-grid"><section class="panel side-card"><div class="section-row"><h2>Indices & macro board</h2><span class="tag">SAMPLE FEED</span></div>${mood.indices.map(i => `<div class="market-row"><span>${escapeHTML(i.name)}</span><strong>${i.value.toLocaleString("en-IN")} <em class="${i.change >= 0 ? "positive" : "negative"}">${i.change > 0 ? "+" : ""}${i.change}%</em></strong></div>`).join("")}</section><section class="panel side-card"><div class="section-row"><h2>Sector heatmap</h2><span class="tag">ILLUSTRATIVE</span></div><div class="sector-heatmap">${sectors.map(([name, change]) => `<div class="sector-cell ${change >= 0 ? "up" : "down"}"><b>${name}</b><strong>${change > 0 ? "+" : ""}${change.toFixed(1)}%</strong></div>`).join("")}</div><p>Sector moves are directional sample values. Confirm against the official exchange feed.</p></section></div>` +
+    `<div class="section-row"><h2>Choose your depth</h2><button class="text-link" data-action="tier">Adjust tier and density →</button></div><div class="panel side-card"><p>${profile.tier === "Godmode" || profile.tier === "Expert" ? "Raw-flow framing is on. Pair breadth with FII/DII changes and macro correlations." : starterTier() ? "Start with how many shares are rising or falling before reading the headline index." : "Compare index direction with participation, sector leadership and institutional flows."}</p><span class="tag">${profile.tier.toUpperCase()} · ${profile.mode.toUpperCase()}</span></div>`;
+  bindView();
+}
+function renderAssetHubs() {
+  const assets = [
+    ["Equities", "Companies, indices and market statistics", "NIFTY 50", "₹25,241.80"],
+    ["F&O", "Futures, options and derivatives context", "Beginner guardrail", "Learn first"],
+    ["Mutual Funds", "SIP plans, trailing returns and overlap", "SIP sandbox", "Available"],
+    ["ETFs", "Index, sector and commodity funds", "Virtual SIP", "Available"],
+    ["IPOs", "Offer timeline, fundamentals and listing context", "New listings", "Preview"],
+    ["Bonds/NPS", "Fixed income, yield and retirement planning", "Wealth planning", "Preview"],
+    ["Commodities", "Gold, silver and crude oil context", "GOLD", "₹72,840"],
+    ["Forex", "Currency pairs and INR macro signals", "USD/INR", "83.51"],
+    ["US Stocks", "Global equities and cross-market context", "US market", "Preview"],
+    ["Crypto", "Digital assets with clear risk framing", "Crypto", "Preview"]
+  ];
+  document.querySelector("#view").innerHTML = heading("One workspace. Every asset class.", "Choose what matters to you. Content, vocabulary and guardrails follow your experience level.") +
+    `<div class="data-status"><span class="tag">${profile.tier.toUpperCase()} · ${profile.mode.toUpperCase()}</span><span>Price and market rows are prototypes unless explicitly marked live.</span></div><div class="grid asset-hub-grid">${assets.map(([name, detail, metric, value]) => `<article class="panel asset-hub-card"><div class="asset-hub-top"><span class="tag">${name.toUpperCase()}</span><button class="asset-follow ${profile.assets.includes(name) ? "selected" : ""}" data-asset-hub="${name}" aria-label="${profile.assets.includes(name) ? "Unfollow" : "Follow"} ${name}">${profile.assets.includes(name) ? "Following ✓" : "+ Follow"}</button></div><h2>${name}</h2><p>${detail}</p><div class="market-row"><span>${metric}</span><b>${value}</b></div><button class="text-link" data-open-asset="${name}">Open ${name} hub ↗</button></article>`).join("")}</div>`;
+  bindView();
+}
+async function renderWealth() {
+  const feed = await get(`/feed?tier=${profile.tier}&mode=${profile.mode}&assets=${encodeURIComponent(profile.assets.join(","))}`);
+  document.querySelector("#view").innerHTML = heading("Markets meet money decisions", "Editorial, wealth education and market context built for the level you choose.") +
+    `<div class="grid wealth-feature-grid"><article class="panel wealth-feature"><span class="tag red">ET PRIME · DEEP DIVE</span><h2>What matters when earnings, policy and portfolios meet</h2><p>${starterTier() ? "Start with a plain-language explanation of how market events may affect your household and long-term goals." : "Connect company catalysts with valuation, portfolio exposure and the evidence that could change your view."}</p><button class="btn secondary" data-action="paywall">Preview member research <span class="locked">PRO</span></button></article><article class="panel wealth-feature"><span class="tag">ET WEALTH · LEARN</span><h2>Build financial confidence one concept at a time</h2><p>Tax, insurance, emergency savings and investing basics. Educational examples only; not personal financial advice.</p><button class="btn" data-go="sandbox">Open Learn-by-doing ↗</button></article></div>` +
+    pillarLinks([
+      ["Personal finance", "Budgeting, goals and financial resilience", "sandbox", "◉"],
+      ["Tax & insurance", "Understand trade-offs before choosing a product", "sandbox", "▤"],
+      ["Economy & policy", "Track changes with market and household context", "intelligence", "⌁"],
+      ["Mind Over Money", "Behavioral finance and investing discipline", "sandbox", "✦"]
+    ]) +
+    `<div class="section-row"><h2>Today's adaptive market context</h2><button class="text-link" data-go="feed">Open all stories →</button></div><div class="story-list">${feed.stories.slice(0, 2).map(storyCard).join("")}</div><p class="disclaimer">Educational prototype. No personalized investment, tax or insurance advice is provided.</p>`;
+  bindView();
+}
 async function renderOverview() {
   const [feed, mood, port] = await Promise.all([get(`/feed?tier=${profile.tier}&mode=${profile.mode}&assets=${encodeURIComponent(profile.assets.join(","))}`), get("/market-mood"), get("/sandbox/portfolio")]);
+  const beginnerCopy = starterTier();
   document.querySelector("#view").innerHTML = heading("Your market, made clearer", `A focused ${profile.mode.toLowerCase()} workspace. Your settings shape the signal, not the substance.`) +
-    `<div class="grid overview-grid"><div class="panel hero-panel"><span class="tag">YOUR ${profile.tier.toUpperCase()} VIEW</span><h2>${profile.tier === "Beginner" ? "Start with what changed, then decide what matters." : profile.tier === "Godmode" ? "Breadth is positive. Follow the flows, not the noise." : "Track the signal. Keep the decision yours."}</h2><p>${profile.tier === "Beginner" ? "Plain-language market context, clear risk labels and no derivatives prompts." : `${profile.mode} context across ${profile.assets.slice(0, 3).join(", ")}. Learn more when you need to, and keep your shortlist close.`}</p><button class="btn" data-go="feed">Read your daily brief <span>↗</span></button></div><div class="panel ritual"><div class="ritual-head"><h3>Market ritual</h3><span class="tag green">PRE-MARKET BRIEF</span></div><div><h2>One good read. One clear next step.</h2><p>${feed.stories[0].title}</p></div><div class="ritual-footer"><span class="streak">Discipline streak <b>${profile.streak || 3} days</b> · read, review, or learn</span><button class="text-link" data-action="learn">Continue learning →</button></div></div></div>` +
+    `<div class="grid overview-grid"><div class="panel hero-panel"><span class="tag">YOUR ${profile.tier.toUpperCase()} VIEW</span><h2>${beginnerCopy ? "Start with what changed, then decide what matters." : profile.tier === "Godmode" ? "Breadth is positive. Follow the flows, not the noise." : "Track the signal. Keep the decision yours."}</h2><p>${beginnerCopy ? "Plain-language market context, clear risk labels and no derivatives prompts." : `${profile.mode} context across ${profile.assets.slice(0, 3).join(", ")}. Learn more when you need to, and keep your shortlist close.`}</p><button class="btn" data-go="discovery">Explore markets <span>↗</span></button></div><div class="panel ritual"><div class="ritual-head"><h3>Market ritual</h3><span class="tag green">PRE-MARKET BRIEF</span></div><div><h2>One good read. One clear next step.</h2><p>${feed.stories[0].title}</p></div><div class="ritual-footer"><span class="streak">Discipline streak <b>${profile.streak || 3} days</b> · read, review, or learn</span><button class="text-link" data-action="learn">Continue learning →</button></div></div></div>` +
     statCards([["NIFTY 50", "25,241.80", "+0.62% today", "positive"], ["ADVANCES / DECLINES", `${mood.advances} / ${mood.declines}`, "Breadth remains constructive"], ["PAPER PORTFOLIO", money(port.currentValue), "Virtual, not real holdings"], ["DAILY NOISE CUT", profile.researchMode ? "18 min" : "0 min", "Estimated from your hygiene settings"]]) +
+    `<div class="section-row"><h2>Explore the market workspace</h2><button class="text-link" data-action="tier">Set all-page depth →</button></div>${pillarLinks([["Discover", "Screen companies and market movers", "discovery", "⌕"], ["AI research", "Stories, company context and evidence", "research-hub", "◉"], ["Portfolio & alerts", "Track practice positions and triggers", "portfolio-hub", "◌"], ["Market intelligence", "Breadth, sectors and macro", "intelligence", "⌁"], ["Asset classes", "Equities, funds, IPOs and more", "asset-hubs", "▤"], ["Editorial & wealth", "Learning and personal finance", "wealth", "✦"]])}` +
     `<div class="grid feed-layout"><div>${panelTitle("For your watchlist", `<button class="text-link" data-go="feed">All market stories →</button>`)}<div class="story-list">${feed.stories.slice(0, 2).map(storyCard).join("")}</div></div><div>${panelTitle("Your workspace")}<div class="panel side-card"><span class="eyebrow">INVESTOR PROFILE</span><p><b>${profile.tier} · ${profile.mode}</b><br>${profile.assets.join(" · ")}</p><button class="btn secondary small" data-action="tier">Adjust your view</button></div><div class="panel side-card" style="margin-top:10px"><div class="ritual-head"><b class="panel-title">Daily brief</b><span class="tag">4:00 PM</span></div><p>Post-market wrap: the biggest move, the key driver, and what enters tomorrow.</p></div></div></div>`;
   bindView();
 }
@@ -86,11 +205,11 @@ function storyCard(s) {
 }
 async function renderFeed() {
   const feed = await get(`/feed?tier=${profile.tier}&mode=${profile.mode}&assets=${encodeURIComponent(profile.assets.join(","))}`);
-  document.querySelector("#view").innerHTML = heading("Your adaptive market brief", "One stream across the assets you follow. Summaries change with your skill tier.") + `<div class="feed-asset-list">${["Equities", "F&O", "Mutual Funds", "ETFs", "IPOs", "Bonds/NPS", "Commodities", "Forex", "US Stocks", "Crypto"].map(a => `<button class="asset-chip ${profile.assets.includes(a) ? "selected" : ""}" data-asset="${a}">${a}</button>`).join("")}</div><div class="grid feed-layout" style="margin-top:16px"><div><div class="story-list">${feed.stories.map(storyCard).join("")}<article class="panel story"><div class="story-symbol">ET PRIME<br><span class="tag red">DEEP DIVE</span></div><div><h3>What investors should track as policy priorities shift</h3><p>${profile.tier === "Beginner" ? "A clear explainer on how policy can change prices, household costs and long-term returns." : "Policy catalysts, earnings sensitivity and portfolio implications across sectors."}</p><div class="story-meta"><span>ET Editorial · 2 hr ago</span><button class="text-link" data-action="paywall">Read the full analysis <span class="locked">PRO</span></button></div></div></article></div></div><aside class="side-stack"><div class="panel side-card"><b class="panel-title">Explain at my level</b><p>Every story can become a short lesson at your current tier. No derivatives recommendations.</p><button class="btn secondary small" data-action="explain">Explain a concept</button></div><div class="panel side-card"><b class="panel-title">Your daily discipline</b><p>One lesson today keeps the streak alive. Activity rewards learning, never trading volume.</p><button class="btn secondary small" data-action="learn">Open Academy</button></div></aside></div>`;
+  document.querySelector("#view").innerHTML = heading("Your adaptive market brief", "One stream across the assets you follow. Summaries change with your skill tier.") + `<div class="feed-asset-list">${["Equities", "F&O", "Mutual Funds", "ETFs", "IPOs", "Bonds/NPS", "Commodities", "Forex", "US Stocks", "Crypto"].map(a => `<button class="asset-chip ${profile.assets.includes(a) ? "selected" : ""}" data-asset="${a}">${a}</button>`).join("")}</div><div class="grid feed-layout" style="margin-top:16px"><div><div class="story-list">${feed.stories.map(storyCard).join("")}<article class="panel story"><div class="story-symbol">ET PRIME<br><span class="tag red">DEEP DIVE</span></div><div><h3>What investors should track as policy priorities shift</h3><p>${starterTier() ? "A clear explainer on how policy can change prices, household costs and long-term returns." : "Policy catalysts, earnings sensitivity and portfolio implications across sectors."}</p><div class="story-meta"><span>ET Editorial · 2 hr ago</span><button class="text-link" data-action="paywall">Read the full analysis <span class="locked">PRO</span></button></div></div></article></div></div><aside class="side-stack"><div class="panel side-card"><b class="panel-title">Explain at my level</b><p>Every story can become a short lesson at your current tier. No derivatives recommendations.</p><button class="btn secondary small" data-action="explain">Explain a concept</button></div><div class="panel side-card"><b class="panel-title">Your daily discipline</b><p>One lesson today keeps the streak alive. Activity rewards learning, never trading volume.</p><button class="btn secondary small" data-action="learn">Open Academy</button></div></aside></div>`;
   bindView();
 }
 async function renderScreener() {
-  const preset = profile.tier === "Beginner" ? "safe bluechips" : profile.tier === "Amateur" ? "high ROCE low debt" : "";
+  const preset = starterTier() ? "safe bluechips" : fundamentalsTier() ? "high ROCE low debt" : "";
   const data = await get(`/screener?tier=${profile.tier}&query=${encodeURIComponent(preset)}`);
   document.querySelector("#view").innerHTML = heading("Find the signal in the market", "Natural language in. Rules you can inspect, tune and save.", `<button class="btn secondary" data-action="screen-alert">Alert on entry</button><button class="btn secondary" data-action="export">↓ Export CSV <span class="locked">PRO</span></button>`) +
     `<div class="tier-list" style="margin-bottom:14px">${tiers.map(t => `<button class="tier-option ${profile.tier === t ? "active" : ""}" data-tier="${t}">${t}</button>`).join("")}</div><div class="preset-row">${["Safe Bluechips", "Consistent SIP wealth creators", "High ROCE + Low Debt", "Undervalued Growth", "RSI below 40"].map(p => `<button class="preset ${preset.toLowerCase() === p.toLowerCase() ? "active" : ""}" data-query="${p}">${p}</button>`).join("")}</div><form class="screen-tools" id="screen-form"><input class="field" name="query" id="screen-query" value="${preset}" placeholder="Try: PE < 35, ROCE > 18"><button class="btn">Run screen</button><span class="tag">${profile.tier} columns</span></form><div id="screen-results">${makeRows(data.rows)}</div><div class="section-row"><span class="tag">DATA STATUS: ${data.dataStatus.toUpperCase()}</span><button class="text-link" data-action="architecture">How this screen works</button></div>`;
@@ -151,6 +270,8 @@ function bindView() {
   document.querySelectorAll("[data-tier]").forEach(b => b.onclick = () => setTier(b.dataset.tier));
   document.querySelectorAll("[data-stock]").forEach(b => b.onclick = () => stockPanel(b.dataset.stock));
   document.querySelectorAll("[data-asset]").forEach(b => b.onclick = () => toggleAsset(b.dataset.asset));
+  document.querySelectorAll("[data-asset-hub]").forEach(b => b.onclick = () => toggleAsset(b.dataset.assetHub));
+  document.querySelectorAll("[data-open-asset]").forEach(b => b.onclick = () => openAssetHub(b.dataset.openAsset));
   document.querySelectorAll("[data-delete]").forEach(b => b.onclick = () => deleteAlert(b.dataset.delete));
   const f = document.querySelector("#screen-form");
   if (f) f.onsubmit = e => { e.preventDefault(); runScreen(new FormData(f).get("query")); };
@@ -163,13 +284,18 @@ function bindView() {
   const rt = document.querySelector("#research-toggle-card"); if (rt) rt.onclick = toggleResearch;
 }
 function bindStockButtons() { document.querySelectorAll("[data-stock]").forEach(b => b.onclick = () => stockPanel(b.dataset.stock)); }
-function go(view) { currentView = view; render(); }
+function go(view) {
+  currentView = view;
+  const next = pillarRoutes[view] || (view === "overview" ? "/et-markets-os" : `/et-markets-os?view=${encodeURIComponent(view)}`);
+  if (`${location.pathname}${location.search}` !== next) history.pushState({ view }, "", next);
+  render();
+}
 async function setTier(t) { profile.tier = t; await saveProfile({ tier: t }); render(); toast(`${t} view applied across the workspace`); }
 async function saveProfile(data) { profile = { ...profile, ...data }; await post("/user/profile", data); }
 async function toggleResearch() { profile.researchMode = !profile.researchMode; await saveProfile({ researchMode: profile.researchMode }); render(); }
 async function toggleAsset(asset) {
-  if (asset === "F&O" && profile.tier === "Beginner") {
-    openModal(`<span class="eyebrow">BEGINNER GUARDRAIL</span><h2>Start with the basics first</h2><p>Futures and options can magnify losses and are hidden in Beginner mode. Build confidence with cash equities, funds and the paper sandbox before exploring derivatives.</p><button class="btn" id="beginner-learn">Learn about risk</button>`);
+  if (asset === "F&O" && starterTier()) {
+    openModal(`<span class="eyebrow">STARTER GUARDRAIL</span><h2>Start with the basics first</h2><p>Futures and options can magnify losses and stay hidden in ${profile.tier} mode. Build confidence with cash equities, funds and the paper sandbox before exploring derivatives.</p><button class="btn" id="beginner-learn">Learn about risk</button>`);
     document.querySelector("#beginner-learn").onclick = () => { document.querySelector("#modal").close(); go("sandbox"); };
     return;
   }
@@ -177,6 +303,14 @@ async function toggleAsset(asset) {
   if (!profile.assets.length) profile.assets = ["Equities"];
   await saveProfile({ assets: profile.assets });
   render();
+}
+async function openAssetHub(asset) {
+  if (asset === "F&O" && starterTier()) return toggleAsset(asset);
+  if (!profile.assets.includes(asset)) {
+    profile.assets = [...profile.assets, asset];
+    await saveProfile({ assets: profile.assets });
+  }
+  go("feed");
 }
 async function saveAlert(e) {
   e.preventDefault(); const f = new FormData(e.currentTarget); const symbol = f.get("symbol"), prompt = f.get("prompt");
@@ -195,7 +329,7 @@ async function addTrade(e) { e.preventDefault(); const f = new FormData(e.curren
 async function saveSip(e) { e.preventDefault(); const f = new FormData(e.currentTarget); await post("/sandbox/sip", { symbol: f.get("symbol"), amount: Number(f.get("amount")) }); toast("Monthly virtual SIP saved"); }
 async function action(name) {
   if (name === "tier") {
-    openModal(`<span class="eyebrow">ADAPTIVE SETTINGS</span><h2>Set your market view</h2><p>Switching tiers changes feed framing, density, screener presets and guardrails.</p><div class="tier-list">${tiers.map(t => `<button class="tier-option ${profile.tier === t ? "active" : ""}" data-modal-tier="${t}">${t}</button>`).join("")}</div><p>Mode</p><div class="tier-list"><button class="tier-option" data-mode="Investor">Investor</button><button class="tier-option" data-mode="Trader">Trader</button><button class="tier-option" data-mode="Both">Both</button></div><p>Beginner mode hides F&O prompts and uses plain-language explanations.</p>`);
+    openModal(`<span class="eyebrow">ADAPTIVE SETTINGS</span><h2>Set your market view</h2><p>Switching levels changes feed framing, density, screener presets and guardrails across every page.</p><div class="tier-list">${tiers.map(t => `<button class="tier-option ${profile.tier === t ? "active" : ""}" data-modal-tier="${t}">${t}</button>`).join("")}</div><p>Mode</p><div class="tier-list"><button class="tier-option" data-mode="Investor">Investor</button><button class="tier-option" data-mode="Trader">Trader</button><button class="tier-option" data-mode="Both">Both</button></div><p>Explorer and Beginner hide F&O prompts and use plain-language explanations.</p>`);
     document.querySelectorAll("[data-modal-tier]").forEach(b => b.onclick = async () => { await setTier(b.dataset.modalTier); document.querySelector("#modal").close(); });
     document.querySelectorAll("[data-mode]").forEach(b => b.onclick = async () => { await saveProfile({ mode: b.dataset.mode }); document.querySelector("#modal").close(); render(); });
   }
@@ -209,7 +343,7 @@ async function action(name) {
     const keys = Object.keys(data.rows[0] || {}), csv = [keys.join(","), ...data.rows.map(r => keys.map(k => `"${String(r[k]).replaceAll('"', '""')}"`).join(","))].join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "et-markets-screener.csv"; a.click(); URL.revokeObjectURL(a.href); toast("CSV downloaded");
   }
-  if (name === "explain") openModal(`<span class="eyebrow">EXPLAIN AT ${profile.tier.toUpperCase()} LEVEL</span><h2>What does market breadth tell you?</h2><p>${profile.tier === "Beginner" ? "Breadth compares how many shares rose with how many fell. A rising index can hide weakness if only a few large stocks are up." : "Advance/decline breadth measures participation beyond index-weighted moves. Pair it with sector breadth and volume before drawing conclusions."}</p><button class="btn" id="finish-lesson">Count this as today's lesson</button>`);
+  if (name === "explain") openModal(`<span class="eyebrow">EXPLAIN AT ${profile.tier.toUpperCase()} LEVEL</span><h2>What does market breadth tell you?</h2><p>${starterTier() ? "Breadth compares how many shares rose with how many fell. A rising index can hide weakness if only a few large stocks are up." : "Advance/decline breadth measures participation beyond index-weighted moves. Pair it with sector breadth and volume before drawing conclusions."}</p><button class="btn" id="finish-lesson">Count this as today's lesson</button>`);
   if (name === "learn") go("sandbox");
   if (name === "screen-alert") {
     const query = document.querySelector("#screen-query")?.value.trim();
@@ -257,6 +391,7 @@ function openModal(content) {
 }
 function bindGlobal() {
   document.querySelectorAll("#nav [data-view]").forEach(b => b.onclick = () => go(b.dataset.view));
+  document.querySelectorAll("#pillar-nav [data-view]").forEach(b => b.onclick = () => go(b.dataset.view));
   document.querySelector("#pitch-link").onclick = () => location.href = "/et-markets-os/pitch";
   document.querySelector("#architecture-button").onclick = openArchitecture;
   document.querySelector("#tier-control").onclick = () => action("tier");
@@ -278,10 +413,12 @@ function bindGlobal() {
   document.addEventListener("keydown", e => {
     if (e.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) { e.preventDefault(); search.focus(); }
     if (e.key === "Escape" && document.querySelector("#modal").open) document.querySelector("#modal").close();
-    if (/^[1-6]$/.test(e.key) && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) go(["overview", "feed", "screener", "agents", "sandbox", "portfolio"][Number(e.key) - 1]);
+    if (/^[1-6]$/.test(e.key) && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) go(["discovery", "research-hub", "portfolio-hub", "intelligence", "asset-hubs", "wealth"][Number(e.key) - 1]);
   });
+  window.addEventListener("popstate", () => { currentView = routeView(); render(); });
 }
 async function boot() {
+  currentView = routeView();
   try { profile = await get("/user/profile"); } catch { toast("API unavailable. Refresh after starting the backend."); }
   bindGlobal();
   render();

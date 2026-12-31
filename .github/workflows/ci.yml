@@ -18,3 +18,32 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm run check:web
+      - run: npm run build:cloudflare
+      - run: npx wrangler deploy --dry-run
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: et-markets-os-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7.1.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Deploy Cloudflare Worker and app
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN as a GitHub Actions secret to enable production deployment."
+            exit 1
+          fi
+          npm run deploy:cloudflare
+      - name: Verify public routes and API
+        run: npm run check:et-live
+        env:
+          ET_MARKETS_BASE_URL: https://til-projects.anchit-tandon.com

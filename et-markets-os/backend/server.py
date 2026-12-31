@@ -37,6 +37,7 @@ TICKERS = [
 ]
 
 ASSETS = ["Equities", "F&O", "Mutual Funds", "ETFs", "IPOs", "Bonds/NPS", "Commodities", "Forex", "US Stocks", "Crypto"]
+TIERS = ["Explorer", "Beginner", "Amateur", "Intermediate", "Advanced", "Pro", "Expert", "Godmode"]
 MODULES = [
     ("Adaptive onboarding and tier switcher", "Configure skill level, investing mode and assets", "Activation and Day-1 retention"),
     ("Personalized multi-asset feed", "Read relevant news and data across ten asset classes", "Daily active use and habit loop"),
@@ -296,9 +297,13 @@ class Handler(SimpleHTTPRequestHandler):
             tier = params.get("tier", ["Amateur"])[0]
             mode = params.get("mode", ["Investor"])[0]
             framing = {
+                "Explorer": ["Start with the basics", "One idea to take away", "Learn the key term"],
                 "Beginner": ["Why this matters to your money", "One idea to take away", "Learn the key term"],
                 "Amateur": ["Fundamental context", "Valuation check", "10-second story"],
+                "Intermediate": ["Fundamental context", "Valuation check", "What to watch"],
+                "Advanced": ["Catalyst and positioning", "Management watch", "Technical levels"],
                 "Pro": ["Catalyst and positioning", "Management watch", "Trader levels"],
+                "Expert": ["Filing and flow deltas", "Positioning and risk", "Macro correlation"],
                 "Godmode": ["Filing and flow deltas", "Market breadth", "Macro correlation"],
             }.get(tier, ["Context", "What changed", "What to watch"])
             stories = [
@@ -339,8 +344,8 @@ class Handler(SimpleHTTPRequestHandler):
             profile = state["profile"]
             allowed = {"tier", "mode", "assets", "subscription", "researchMode", "notifications", "learningProgress", "streak", "onboarded"}
             update = {k: v for k, v in body.items() if k in allowed}
-            if "tier" in update and update["tier"] not in {"Beginner", "Amateur", "Pro", "Godmode"}:
-                return self.send_json({"error": "Tier must be Beginner, Amateur, Pro or Godmode."}, 400)
+            if "tier" in update and update["tier"] not in TIERS:
+                return self.send_json({"error": f"Tier must be one of: {', '.join(TIERS)}."}, 400)
             if "mode" in update and update["mode"] not in {"Investor", "Trader", "Both"}:
                 return self.send_json({"error": "Mode must be Investor, Trader or Both."}, 400)
             if "subscription" in update and update["subscription"] not in {"Free", "Pro"}:

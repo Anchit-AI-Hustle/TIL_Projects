@@ -21,7 +21,7 @@ ET Markets has broad market data, research products and editorial depth. Yet ret
 
 ## Adaptive path
 
-Beginner uses plain language, generous spacing, clear risk tags and no F&O prompts. Amateur adds fundamentals and valuation checks. Pro adds a denser workflow, catalyst context and advanced screen/export entitlements. Godmode presents a dark, high-density terminal treatment. Each tier can be paired with Investor, Trader or Both modes. The funnel is designed to start with learning and paper practice, then offer a clearly explained Pro trial at a relevant locked feature.
+The eight-step ladder is Explorer, Beginner, Amateur, Intermediate, Advanced, Pro, Expert and Godmode. Explorer and Beginner emphasize plain language, generous spacing and risk guardrails. Amateur and Intermediate add fundamentals and balanced research density. Advanced and Pro add compact workflows, catalyst context and advanced screen/export entitlements. Expert and Godmode use dark, high-density views, with Godmode as the full terminal treatment. Every level works with Investor, Trader or Both modes. The funnel starts with learning and paper practice, then offers a clear Pro trial at relevant locked features.
 
 ## Directional targets and assumptions
 
@@ -33,7 +33,7 @@ The product thesis targets a 25% to 35% relative lift in Day-30 retention, an 18
 | --- | --- | --- |
 | 0 to 3 months | Trust and triggers | Custom price/screener alerts, unified entitlements and notification hygiene |
 | 3 to 6 months | Research depth | Zero-ad mode, inline StockIQ panel and personalized multi-asset feed |
-| 6 to 12 months | Adaptive platform | Four-tier personalization, learning sandbox and permissioned broker-linked X-Ray |
+| 6 to 12 months | Adaptive platform | Eight-tier personalization, learning sandbox and permissioned broker-linked X-Ray |
 
 ## Prototype status
 

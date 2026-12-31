@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#d51131">
   <meta name="description" content="ET Markets OS: an adaptive multi-asset research and learning prototype.">
+  <link rel="icon" type="image/jpeg" href="/et-markets-os/assets/economic-times-mark.jpg">
   <title>ET Markets OS | Research workspace</title>
   <link rel="stylesheet" href="/et-markets-os/app.css">
   <link rel="stylesheet" href="/et-markets-os/brand.css">
@@ -13,8 +14,19 @@
   <div class="shell">
     <aside class="rail" aria-label="Main navigation">
       <a class="brand" href="/et-markets-os" aria-label="ET Markets OS home"><img class="brand-mark" src="/et-markets-os/assets/economic-times-mark.jpg" alt="The Economic Times"><span><b>Markets OS</b><small>RESEARCH WORKSPACE</small></span></a>
-      <div class="rail-label">WORKSPACE</div>
-      <nav id="nav">
+      <div class="rail-label">MARKET PILLARS</div>
+      <nav id="pillar-nav" aria-label="Market pillars">
+        <button class="nav-item active" data-view="overview"><i>◫</i> Overview</button>
+        <button class="nav-item" data-view="discovery"><i>⌕</i> Discover</button>
+        <button class="nav-item" data-view="research-hub"><i>◉</i> AI research</button>
+        <button class="nav-item" data-view="portfolio-hub"><i>◌</i> Portfolio & alerts</button>
+        <button class="nav-item" data-view="intelligence"><i>⌁</i> Market intelligence</button>
+        <button class="nav-item" data-view="asset-hubs"><i>▤</i> Asset classes</button>
+        <button class="nav-item" data-view="wealth"><i>✦</i> Editorial & wealth</button>
+      </nav>
+      <details class="rail-tools">
+        <summary>Workspace tools <span>10</span></summary>
+        <nav id="nav" aria-label="Workspace tools">
         <button class="nav-item active" data-view="overview"><i>◫</i> Overview <span>01</span></button>
         <button class="nav-item" data-view="feed"><i>◉</i> Adaptive feed <span>02</span></button>
         <button class="nav-item" data-view="screener"><i>⌕</i> AI screener <span>03</span></button>
@@ -25,7 +37,8 @@
         <button class="nav-item" data-view="research"><i>◐</i> Research mode <span>08</span></button>
         <button class="nav-item" data-view="membership"><i>◇</i> Membership <span>09</span></button>
         <button class="nav-item" data-view="audit"><i>▦</i> Platform audit <span>10</span></button>
-      </nav>
+        </nav>
+      </details>
       <div class="rail-bottom">
         <button class="nav-item pitch-link" id="pitch-link"><i>↗</i> Executive pitch</button>
         <button class="nav-item" id="architecture-button"><i>ⓘ</i> Architecture & growth map</button>
