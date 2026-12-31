@@ -5,6 +5,7 @@ Product concepts for The Economic Times, The Times of India and Times Health+, i
 | Folder | What it is |
 | --- | --- |
 | `apps/my-agents` | My Agents: custom news agents (Next.js) |
+| `et-markets-os` | Adaptive ET Markets research prototype with a Python API and executive pitch |
 | `packages/agent-engine` | Rules, templates and test stories shared by the app and the news backend |
 | `db/schema.sql` | Postgres tables and row level security for My Agents |
 | `web` | The Times pages from the portfolio: plan desk, news backend, ET and TOI studies and concepts |
@@ -23,6 +24,17 @@ npm run dev      # My Agents on http://localhost:3000
 npm run web      # hub and every Times page on http://localhost:8080
 npm test
 ```
+
+### ET Markets OS
+
+Run the API and root web server in separate terminals. The app is available at `http://localhost:8080/et-markets-os`; the six-slide leadership pitch is at `/et-markets-os/pitch`.
+
+```bash
+npm run et:api   # Python 3 API on http://localhost:8001
+npm run web      # Static app + API bridge on http://localhost:8080
+```
+
+The prototype persists profile, alerts, learning and sandbox activity in `et-markets-os/backend/state.json`. ET quote endpoints are attempted on demand; curated feed, screener and market-mood rows are clearly identified as prototype data. See [the leadership brief](et-markets-os/EXECUTIVE_PITCH.md) and [architecture notes](docs/ARCHITECTURE.md#et-markets-os).
 
 `projects/*` are complete apps with their own `package.json` and README. Install inside their folder.
 
