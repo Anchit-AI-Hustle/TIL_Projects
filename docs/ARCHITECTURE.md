@@ -84,6 +84,37 @@ db/schema.sql                      Tables and access rules              done
 
 The spec's tables gain a few columns: `scope_topics` (what a single or combined agent watches) on `agents`, and `topics`, `source_count`, `move_percent`, `is_breaking`, `sentiment` and `is_sample` on `news_items`, because the materiality gate reads them.
 
+## ET Markets OS
+
+ET Markets OS is an independent prototype under `et-markets-os/`, hosted at `/et-markets-os` with its executive pitch at `/et-markets-os/pitch` on `til-projects.anchit-tandon.com`. It does not add routes to the existing Next.js workspaces.
+
+### Module-to-purpose map
+
+| # | Module | User purpose | Business KPI |
+| --- | --- | --- | --- |
+| 1 | Adaptive onboarding and tier switcher | Configure Explorer, Beginner, Amateur, Intermediate, Advanced, Pro, Expert or Godmode, Investor/Trader/Both and assets | Activation and Day-1 retention |
+| 2 | Personalized multi-asset feed | Read market news and data across equities, F&O, funds, ETFs, IPOs, bonds/NPS, commodities, forex, US stocks and crypto | DAU and habit loop |
+| 3 | AI screener and inline ETStockIQ | Filter companies and inspect a concise research story | Core utility and subscription conversion |
+| 4 | Custom price, screener and news agents | Save triggers and preview simulated Push/WhatsApp alerts | Retention and re-engagement |
+| 5 | Learn-by-doing academy and paper sandbox | Learn, paper trade and save virtual SIP plans | Beginner trust and paid funnel |
+| 6 | Portfolio X-Ray and broker sync preview | Inspect simulated holdings, allocation and risk flags | Switching cost and churn prevention |
+| 7 | Live market intelligence | Review breadth, indices, institutional flows, sectors and macro context | Intraday engagement |
+| 8 | Research mode and notification hygiene | Reduce simulated ads/autoplay and tune alert preferences | Churn prevention and trust recovery |
+| 9 | Unified subscription and value recap | See Free versus ET Markets Pro value before engaging a locked feature | Conversion and ARPU |
+| 10 | ET platform audit | Review utility, friction, actionability and proposed upgrades | Executive alignment |
+
+### Runtime and data status
+
+`frontend/` is a static responsive web app. `worker.js` serves `/api/et/*` and proxies quote requests to the supplied ET endpoints with browser-like headers and a 45-second in-memory cache. User state is isolated by a secure, HTTP-only browser session cookie and stored in Cloudflare KV. `backend/server.py` remains available for local development and persists to `backend/state.json` (override with `ET_MARKETS_STATE`); `scripts/serve-web.mjs` mounts the local UI and forwards API requests to port 8001. Screener rows, news feed and market-mood data are labeled sample/illustrative; they are not represented as live data. Broker connections and external notification delivery are simulations only.
+
+The ET mark and wordmark are cropped from the saved ET masthead at `web/ET_Study/img/et-home.jpg`. The interface uses the ET red `#d51131` from the existing `web/assets/study-cinema.css` ET theme, with neutral black, white and gray surfaces.
+
+The six-slide executive view is interactive, keyboard navigable and print-ready. Its ARR calculator exposes assumptions and directional targets; values are hypotheses requiring controlled experiments.
+
+`scripts/build-cloudflare.mjs` bundles only `hub/` and the ET Markets OS frontend into `.cloudflare-dist/`. The Wrangler asset binding serves that bundle while the Worker handles clean routes and APIs. The `STATE` KV namespace is configured in `wrangler.jsonc`; deploy using `npm run deploy:cloudflare`.
+
+For local development, run in separate terminals: `npm run et:api` and `npm run web`. The complete leadership memo is in `et-markets-os/EXECUTIVE_PITCH.md`.
+
 ## Steps
 
 1. **Setup (done).** Contract, templates, sample stories, schema, settings, `GET /api/templates`.

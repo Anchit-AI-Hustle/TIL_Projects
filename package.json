@@ -18,11 +18,16 @@
     "typecheck": "npm run typecheck --workspaces",
     "test": "node --test packages/agent-engine/test/*.test.ts apps/my-agents/test/*.test.ts apps/et-markets-os/test/*.test.ts scripts/*.test.mjs",
     "web": "node scripts/serve-web.mjs",
+    "et:api": "python3 et-markets-os/backend/server.py",
     "check:web": "node scripts/check-web.mjs",
     "check:live": "node scripts/check-live.mjs",
-    "import": "node scripts/import-projects.mjs"
+    "check:et-live": "node scripts/check-et-markets-live.mjs",
+    "import": "node scripts/import-projects.mjs",
+    "build:cloudflare": "node scripts/build-cloudflare.mjs",
+    "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4"
+    "@electric-sql/pglite": "^0.6.4",
+    "wrangler": "^4.177.0"
   }
 }

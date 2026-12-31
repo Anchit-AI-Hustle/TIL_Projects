@@ -1,9 +1,17 @@
 {
-  // Publishes the listing page in hub/. Nothing else in this repository is deployed by it.
+  // Publishes the project hub and ET Markets OS as a static bundle with a Worker API.
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "til-projects",
+  "account_id": "b480ae61b407c6ba187c20329be391f9",
+  "main": "et-markets-os/worker.js",
   "compatibility_date": "2026-12-17",
-  "assets": { "directory": "./hub", "not_found_handling": "404-page" },
+  "assets": {
+    "directory": "./.cloudflare-dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/", "/api/*", "/et-markets-os", "/et-markets-os/*"]
+  },
+  "kv_namespaces": [{ "binding": "STATE", "id": "e99e65b11cd14c60aa37c4debfcd82cb" }],
   "routes": [{ "pattern": "til-projects.anchit-tandon.com", "custom_domain": true }],
   "workers_dev": true
 }

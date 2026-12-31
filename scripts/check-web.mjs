@@ -13,6 +13,13 @@ const server = createWebServer().listen(0);
 const origin = `http://localhost:${server.address().port}`;
 const problems = [];
 let assets = 0;
+const localHub = await fetch(origin).then((res) => res.text());
+if (!localHub.includes('href="/et-markets-os"')) problems.push('Hub does not link to the local ET Markets OS route');
+for (const route of ['/et-markets-os', '/et-markets-os/pitch', '/et-markets-os/app.css', '/et-markets-os/app.js', '/et-markets-os/pitch.css', '/et-markets-os/pitch.js', '/et-markets-os/brand.css', '/et-markets-os/assets/economic-times-mark.jpg', '/et-markets-os/assets/economic-times-wordmark.jpg']) {
+  const file = await resolveFile(route);
+  const res = await fetch(origin + route, { redirect: 'manual' });
+  if (!file || res.status !== 200) problems.push(`${route}: status ${res.status}`);
+}
 for (const link of links) {
   const file = await resolveFile(new URL(link, origin).pathname);
   const res = await fetch(origin + link, { redirect: 'manual' });
