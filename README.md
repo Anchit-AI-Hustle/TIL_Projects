@@ -5,7 +5,7 @@ Product concepts for The Economic Times, The Times of India and Times Health+, i
 | Folder | What it is |
 | --- | --- |
 | `apps/my-agents` | My Agents: custom news agents (Next.js) |
-| `et-markets-os` | Adaptive ET Markets research prototype with a Cloudflare Worker API and executive pitch |
+| `apps/et-markets-os` | ET Markets OS: 4-tier adaptive multi-asset investing, screener, alerts, sandbox & pitch deck (Next.js) |
 | `packages/agent-engine` | Rules, templates and test stories shared by the app and the news backend |
 | `db/schema.sql` | Postgres tables and row level security for My Agents |
 | `web` | The Times pages from the portfolio: plan desk, news backend, ET and TOI studies and concepts |
@@ -20,8 +20,9 @@ Needs Node 22.18 or later.
 
 ```bash
 npm install
-npm run dev      # My Agents on http://localhost:3000
-npm run web      # hub and every Times page on http://localhost:8080
+npm run dev          # My Agents on http://localhost:3000
+npm run dev:markets  # ET Markets OS on http://localhost:3100/et-markets-os
+npm run web          # hub and every Times page on http://localhost:8080
 npm test
 ```
 
