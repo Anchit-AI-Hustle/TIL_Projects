@@ -10,3 +10,7 @@ next-env.d.ts
 .DS_Store
 *.log
 .wrangler/
+et-markets-os/backend/state.json
+et-markets-os/backend/state.tmp
+__pycache__/
+*.py[cod]
