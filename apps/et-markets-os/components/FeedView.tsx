@@ -130,7 +130,7 @@ export function FeedView({
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {profile.watchlist.map((sym) => {
-                const st = mood?.movers.gainers.concat(mood.movers.losers).find((x) => x.symbol === sym);
+                const st = mood?.quotes?.[sym] ?? mood?.movers.gainers.concat(mood.movers.losers).find((x) => x.symbol === sym);
                 return (
                   <button
                     key={sym}

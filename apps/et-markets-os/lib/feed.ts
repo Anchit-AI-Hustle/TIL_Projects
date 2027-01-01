@@ -62,7 +62,7 @@ const HIGH = /\b(rbi|fed|policy|results?|q[1-4]|guidance|crash|record|ban|sebi|b
 
 const ALIASES: Record<string, string> = {
   RELIANCE: 'reliance industries|\\bril\\b|reliance', TCS: '\\btcs\\b|tata consultancy', HDFCBANK: 'hdfc bank', ICICIBANK: 'icici bank', INFY: 'infosys|\\binfy\\b',
-  SBIN: '\\bsbi\\b|state bank of india', BHARTIARTL: 'bharti airtel|\\bairtel\\b', ITC: '\\bitc\\b', LT: 'larsen|\\bl&t\\b', AXISBANK: 'axis bank',
+  SBIN: '\\bsbi\\b(?!\\s+(?:capital|mutual|mf|cards|life|general|securities))|state bank of india', BHARTIARTL: 'bharti airtel|\\bairtel\\b', ITC: '\\bitc\\b', LT: 'larsen|\\bl&t\\b', AXISBANK: 'axis bank',
   KOTAKBANK: 'kotak', BAJFINANCE: 'bajaj finance', MARUTI: 'maruti', ASIANPAINT: 'asian paints', TITAN: '\\btitan\\b', SUNPHARMA: 'sun pharma',
   WIPRO: 'wipro', HCLTECH: 'hcl tech|hcltech', TECHM: 'tech mahindra', TMPV: 'tata motors', NTPC: '\\bntpc\\b', POWERGRID: 'power grid', ONGC: '\\bongc\\b',
   COALINDIA: 'coal india', ULTRACEMCO: 'ultratech', NESTLEIND: 'nestle', DRREDDY: "dr\\.? reddy", CIPLA: '\\bcipla\\b', 'M&M': 'mahindra & mahindra|\\bm&m\\b',

@@ -190,6 +190,7 @@ export interface MarketMood {
   flows: { date: string; fii: number; dii: number }[];
   correlations: { labels: string[]; matrix: number[][] };
   movers: { gainers: Stock[]; losers: Stock[]; volumeShockers: Stock[]; near52High: Stock[]; near52Low: Stock[] };
+  quotes?: Record<string, { price: number; changePct: number }>;
   session: { open: boolean; label: string; istTime: string };
   source: Source;
 }

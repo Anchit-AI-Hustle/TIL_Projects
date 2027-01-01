@@ -49,7 +49,8 @@ export function MarketsOS() {
   const sp = useSearchParams();
   const [profile, setProfile] = useState<Profile>(FALLBACK_PROFILE);
   const [profileLoaded, setProfileLoaded] = useState(false);
-  const [tab, setTab] = useState<Tab>('feed');
+  const [tab, setTabState] = useState<Tab>('feed');
+  const [xrayBroker, setXrayBrokerState] = useState<'zerodha' | 'groww' | 'cdsl'>('zerodha');
   const [mood, setMood] = useState<MarketMood | null>(null);
   const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -61,6 +62,16 @@ export function MarketsOS() {
   const [toast, setToast] = useState<{ title: string; body?: string; symbol?: string } | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
+  const setTab = useCallback((next: Tab) => {
+    setTabState(next);
+    try { localStorage.setItem('et_markets_os_tab_v1', next); } catch {}
+  }, []);
+
+  const setXrayBroker = useCallback((b: 'zerodha' | 'groww' | 'cdsl') => {
+    setXrayBrokerState(b);
+    try { localStorage.setItem('et_markets_os_broker_v1', b); } catch {}
+  }, []);
+
   const showToast = useCallback((title: string, body?: string, symbol?: string) => {
     setToast({ title, body, symbol });
   }, []);
@@ -71,10 +82,21 @@ export function MarketsOS() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Read URL query params (?tab=..., ?symbol=...)
+  // Read URL query params (?tab=..., ?symbol=...) or restored localStorage tab/broker
   useEffect(() => {
     const qTab = sp.get('tab') as Tab | null;
-    if (qTab && NAV_ITEMS.some((n) => n.id === qTab)) setTab(qTab);
+    if (qTab && NAV_ITEMS.some((n) => n.id === qTab)) {
+      setTabState(qTab);
+    } else {
+      try {
+        const savedTab = localStorage.getItem('et_markets_os_tab_v1') as Tab | null;
+        if (savedTab && NAV_ITEMS.some((n) => n.id === savedTab)) setTabState(savedTab);
+      } catch {}
+    }
+    try {
+      const savedBroker = localStorage.getItem('et_markets_os_broker_v1') as 'zerodha' | 'groww' | 'cdsl' | null;
+      if (savedBroker && ['zerodha', 'groww', 'cdsl'].includes(savedBroker)) setXrayBrokerState(savedBroker);
+    } catch {}
     const qSym = sp.get('symbol');
     if (qSym) setSelectedSymbol(qSym.toUpperCase());
   }, [sp]);
@@ -88,12 +110,41 @@ export function MarketsOS() {
   }, []);
 
   useEffect(() => {
+    let localProfile: Profile | null = null;
+    try {
+      const raw = localStorage.getItem('et_markets_os_profile_v1');
+      if (raw) {
+        localProfile = JSON.parse(raw) as Profile;
+        setProfile(localProfile);
+      }
+    } catch {}
+
     fetch('/api/et/user/profile')
       .then((r) => r.json())
       .then((d) => {
         if (d.profile) {
-          setProfile(d.profile);
-          if (!d.profile.onboarded) setShowOnboarding(true);
+          if (!d.profile.onboarded && localProfile?.onboarded) {
+            // Re-sync local profile into cold serverless isolate
+            setProfile(localProfile);
+            fetch('/api/et/user/profile', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({
+                onboarded: localProfile.onboarded,
+                tier: localProfile.tier,
+                mode: localProfile.mode,
+                assets: localProfile.assets,
+                plan: localProfile.plan,
+                researchMode: localProfile.researchMode,
+                watchlist: localProfile.watchlist,
+                notifications: localProfile.notifications,
+              }),
+            }).catch(() => {});
+          } else {
+            setProfile(d.profile);
+            try { localStorage.setItem('et_markets_os_profile_v1', JSON.stringify(d.profile)); } catch {}
+            if (!d.profile.onboarded) setShowOnboarding(true);
+          }
         }
       })
       .finally(() => setProfileLoaded(true));
@@ -113,7 +164,10 @@ export function MarketsOS() {
       body: JSON.stringify(patch),
     });
     const d = await res.json();
-    if (d.profile) setProfile(d.profile);
+    if (d.profile) {
+      setProfile(d.profile);
+      try { localStorage.setItem('et_markets_os_profile_v1', JSON.stringify(d.profile)); } catch {}
+    }
   }, []);
 
   const handleTierSwitch = (nextTier: Tier) => {
@@ -383,6 +437,8 @@ export function MarketsOS() {
         {tab === 'xray' && (
           <XrayView
             profile={profile}
+            broker={xrayBroker}
+            onBrokerChange={setXrayBroker}
             onSelectSymbol={setSelectedSymbol}
             onRequirePro={(feature, benefit) => setPaywall({ feature, benefit })}
             onToast={(m) => showToast(m)}
@@ -437,7 +493,7 @@ export function MarketsOS() {
       {/* In-App Toast Notification */}
       {toast && (
         <div
-          className="fixed bottom-4 right-4 z-50 max-w-sm rounded-xl p-3.5 shadow-2xl border text-xs space-y-1"
+          className={`fixed bottom-4 z-50 max-w-sm rounded-xl p-3.5 shadow-2xl border text-xs space-y-1 ${selectedSymbol ? 'left-4 right-4 sm:right-auto' : 'right-4 left-4 sm:left-auto'}`}
           style={{ background: 'var(--surface)', borderColor: 'var(--accent)' }}
         >
           <div className="flex items-start justify-between gap-2">

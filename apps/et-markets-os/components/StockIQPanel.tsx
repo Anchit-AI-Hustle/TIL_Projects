@@ -56,10 +56,12 @@ export function StockIQPanel({
   const showGlossary = tier === 'Beginner' || tier === 'Amateur';
 
   return (
-    <aside
-      className="fixed inset-y-0 lg:top-[96px] right-0 z-40 w-full max-w-md shadow-2xl overflow-y-auto border-l flex flex-col"
-      style={{ background: 'var(--surface)', borderColor: 'var(--rule)' }}
-    >
+    <>
+      <div className="fixed inset-0 z-40 bg-black/45 lg:hidden" onClick={onClose} aria-hidden="true" />
+      <aside
+        className="fixed inset-y-0 lg:top-[96px] right-0 z-50 lg:z-40 w-full max-w-md shadow-2xl overflow-y-auto border-l flex flex-col"
+        style={{ background: 'var(--surface)', borderColor: 'var(--rule)' }}
+      >
       <div className="sticky top-0 z-10 p-4 border-b flex items-start justify-between gap-2" style={{ background: 'var(--surface)', borderColor: 'var(--rule)' }}>
         <div>
           <div className="flex items-center gap-2">
@@ -282,6 +284,7 @@ export function StockIQPanel({
           )}
         </div>
       ) : null}
-    </aside>
+      </aside>
+    </>
   );
 }

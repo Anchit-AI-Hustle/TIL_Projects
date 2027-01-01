@@ -287,9 +287,17 @@ export function ScreenerView({
                   className="border-b last:border-0 text-xs hover:opacity-95 cursor-pointer transition"
                   style={{ borderColor: 'var(--rule)' }}
                 >
-                  {(data?.columns ?? []).map((col) => (
-                    <td key={String(col)} className="px-3 py-2.5 whitespace-nowrap">
-                      {renderCell(s, col)}
+                  {(data?.columns ?? []).map((col, idx) => (
+                    <td
+                      key={String(col)}
+                      className={`px-3 py-2.5 whitespace-nowrap ${idx === 0 ? 'sticky left-0 z-10' : ''}`}
+                      style={idx === 0 ? { background: 'var(--surface)' } : undefined}
+                    >
+                      {idx === 0 ? (
+                        <button type="button" onClick={(e) => { e.stopPropagation(); onSelectSymbol(s.symbol); }} className="text-left hover:underline cursor-pointer">
+                          {renderCell(s, col)}
+                        </button>
+                      ) : renderCell(s, col)}
                     </td>
                   ))}
                   <td className="px-3 py-2.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>

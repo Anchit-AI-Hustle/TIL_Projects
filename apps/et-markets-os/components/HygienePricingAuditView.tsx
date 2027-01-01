@@ -23,7 +23,7 @@ export function HygieneView({
     { key: 'minorIndexMoves', label: 'Minor Index Move Pings ("Sensex up 48 pts")', desc: 'Top Play Store & Reddit complaint. Turning OFF removes ~12 pings/day.', kind: 'Noise' },
     { key: 'fnoPromos', label: 'F&O Margin & Derivatives Promos', desc: 'Promotional nudges that drive churn among long-term investors.', kind: 'Noise' },
     { key: 'marketOpenClose', label: 'Generic Market Open / Close Blasts', desc: 'Replaced by your personalized 8:45 AM Brief & 4:00 PM Wrap.', kind: 'Noise' },
-    { key: 'quietHours', label: 'Quiet Hours (9:00 PM - 7:30 AM IST)', desc: 'Holds non-critical pings overnight.', kind: 'Noise' },
+    { key: 'quietHours', label: 'Quiet Hours (9:00 PM - 7:30 AM IST)', desc: 'Holds non-critical pings overnight.', kind: 'Signal' },
     { key: 'watchlistMoves', label: 'Watchlist >3% Move Alerts', desc: 'High-signal moves only on stocks you actually follow.', kind: 'Signal' },
     { key: 'earningsAlerts', label: 'Holdings Earnings & Guidance Alerts', desc: 'Instant concall red-flag summaries for your portfolio.', kind: 'Signal' },
     { key: 'agentAlerts', label: 'Custom Price, Screener & News Agents', desc: 'Your user-created WhatsApp and Push rules.', kind: 'Signal' },

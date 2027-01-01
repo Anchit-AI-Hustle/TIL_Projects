@@ -87,7 +87,26 @@ test('Portfolio X-Ray detects sector weights, red flags, and MF overlap', () => 
 test('Market Mood and StockIQ build cleanly', () => {
   const mood = buildMood(stocks, src);
   assert.equal(mood.breadth.universe, stocks.length);
+  assert.ok(mood.quotes && 'RELIANCE' in mood.quotes);
   const iq = buildStockIQ(stocks[0]!);
   assert.equal(iq.legends.length, 4);
   assert.ok(iq.explain.Beginner.length > 20);
+});
+
+test('Nifty IT agent only triggers IT stocks and SBI Capital does not tag SBIN', () => {
+  const feed = buildFeed(
+    [{ title: 'Shriram Food IPO managed by SBI Capital Markets booked 6x', description: 'Retail portion subscribed.', link: 'https://economictimes.indiatimes.com/markets/ipos', pubDate: new Date().toUTCString(), section: 'IPOs/FPOs', asset: 'IPOs' }],
+    { tier: 'Pro', mode: 'Investor', assets: ['IPOs'], stocks },
+  );
+  assert.deepEqual(feed[0]?.symbols, []);
+
+  const fires = evaluateAlerts(
+    [{ id: 'it-1', kind: 'agent', name: 'Nifty IT guidance watch', expression: 'Alert me if any Nifty IT stock drops 3% on high volume or cuts FY27 guidance', channels: ['inapp', 'whatsapp'], createdAt: src.fetchedAt, lastFired: null, fireCount: 0 }],
+    stocks,
+    feed,
+    { simulateId: 'it-1' },
+  );
+  assert.equal(fires.length, 1);
+  const hit = stocks.find((s) => s.symbol === fires[0]!.symbol);
+  assert.equal(hit?.sector, 'IT');
 });

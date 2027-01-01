@@ -50,7 +50,11 @@ export function evaluateAlerts(
     if (a.kind === 'agent' && a.expression) {
       const expr = a.expression.toLowerCase();
       const parsed = parseQuery(a.expression);
-      const stockHits = parsed.groups.length ? stocks.filter((s) => matches(s, parsed.groups)) : [];
+      const sectorRule = parsed.rules.find((r) => r.field === 'sector');
+      const scopedStocks = sectorRule
+        ? stocks.filter((s) => s.sector.toLowerCase() === String(sectorRule.value).toLowerCase())
+        : stocks;
+      const stockHits = parsed.groups.length ? scopedStocks.filter((s) => matches(s, parsed.groups)) : [];
       // Match feed stories by keywords extracted from the user's natural language rule
       const tokens = expr
         .replace(/[^a-z0-9% ]/g, ' ')
@@ -63,7 +67,12 @@ export function evaluateAlerts(
 
       if (!stockHits.length && !storyHit && !force) continue;
 
-      const leadStock = stockHits[0] ?? (storyHit?.symbols[0] ? bySym.get(storyHit.symbols[0]) : undefined) ?? stocks.find((s) => expr.includes('it') ? s.sector === 'IT' : true);
+      const storyStock = storyHit?.symbols[0] ? bySym.get(storyHit.symbols[0]) : undefined;
+      const leadStock =
+        stockHits[0] ??
+        (storyStock && (!sectorRule || storyStock.sector.toLowerCase() === String(sectorRule.value).toLowerCase()) ? storyStock : undefined) ??
+        scopedStocks[0] ??
+        stocks[0];
       const title = storyHit
         ? `Agent "${a.name}": ${storyHit.title.slice(0, 72)}`
         : `Agent "${a.name}": ${leadStock?.symbol ?? 'Market'} trigger`;

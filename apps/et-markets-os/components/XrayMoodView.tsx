@@ -6,34 +6,40 @@ import { Delta, inr, LockBadge, Metric } from './ui';
 
 export function XrayView({
   profile,
+  broker,
+  onBrokerChange,
   onSelectSymbol,
   onRequirePro,
   onToast,
 }: {
   profile: Profile;
+  broker: 'zerodha' | 'groww' | 'cdsl';
+  onBrokerChange: (b: 'zerodha' | 'groww' | 'cdsl') => void;
   onSelectSymbol: (sym: string) => void;
   onRequirePro: (feature: string, benefit: string) => void;
   onToast: (msg: string) => void;
 }) {
-  const [broker, setBroker] = useState<'zerodha' | 'groww' | 'cdsl'>('zerodha');
   const [report, setReport] = useState<XrayReport | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const sync = async (b: 'zerodha' | 'groww' | 'cdsl') => {
-    setBroker(b);
+  const sync = async (b: 'zerodha' | 'groww' | 'cdsl', notify = true) => {
+    onBrokerChange(b);
     setLoading(true);
-    const res = await fetch('/api/et/portfolio/xray', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ broker: b }),
-    });
-    const d = await res.json();
-    setReport(d);
-    setLoading(false);
-    onToast(`Synced ${d.broker} portfolio and ran ETStockIQ Red-Flag Audit.`);
+    try {
+      const res = await fetch('/api/et/portfolio/xray', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ broker: b }),
+      });
+      const d = await res.json();
+      setReport(d);
+      if (notify) onToast(`Synced ${d.broker} portfolio and ran ETStockIQ Red-Flag Audit.`);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  useEffect(() => { sync('zerodha'); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  useEffect(() => { sync(broker, false); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
   const isPro = profile.plan === 'Pro';
 
@@ -278,7 +284,7 @@ export function MoodView({
                 >
                   <div className="font-bold">{s.sector}</div>
                   <div className="num text-base font-bold mt-0.5" style={{ color: up ? 'var(--up)' : 'var(--down)' }}>
-                    {s.changePct >= 0 ? '+' : ''}{s.changePct}%
+                    {s.changePct >= 0 ? '+' : ''}{s.changePct.toFixed(2)}%
                   </div>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {s.leaders.map((sym) => (
@@ -295,12 +301,12 @@ export function MoodView({
 
         <div className="card p-4 space-y-2.5 text-xs">
           <h4 className="font-bold uppercase tracking-wide" style={{ color: 'var(--accent)' }}>FII / DII Cash Flows (Rs Cr)</h4>
-          <div className="space-y-2">
+          <div className="space-y-1">
             {mood.flows.map((f) => (
-              <div key={f.date} className="flex items-center justify-between py-1.5 border-b last:border-0 num" style={{ borderColor: 'var(--rule)' }}>
+              <div key={f.date} className="grid grid-cols-3 items-center py-1.5 border-b last:border-0 num" style={{ borderColor: 'var(--rule)' }}>
                 <span style={{ color: 'var(--muted)' }}>{f.date}</span>
-                <span style={{ color: f.fii >= 0 ? 'var(--up)' : 'var(--down)' }}>FII {f.fii >= 0 ? '+' : ''}{f.fii}</span>
-                <span style={{ color: f.dii >= 0 ? 'var(--up)' : 'var(--down)' }}>DII {f.dii >= 0 ? '+' : ''}{f.dii}</span>
+                <span className="text-right" style={{ color: f.fii >= 0 ? 'var(--up)' : 'var(--down)' }}>FII {f.fii >= 0 ? '+' : ''}{f.fii}</span>
+                <span className="text-right" style={{ color: f.dii >= 0 ? 'var(--up)' : 'var(--down)' }}>DII {f.dii >= 0 ? '+' : ''}{f.dii}</span>
               </div>
             ))}
           </div>

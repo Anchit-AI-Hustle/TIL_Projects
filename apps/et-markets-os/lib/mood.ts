@@ -90,6 +90,7 @@ export function buildMood(stocks: Stock[], source: Source, now = new Date()): Ma
       near52High: by((a, b) => a.proximity52 - b.proximity52),
       near52Low: by((a, b) => a.price / a.low52 - b.price / b.low52),
     },
+    quotes: Object.fromEntries(stocks.map((s) => [s.symbol, { price: s.price, changePct: s.changePct }])),
     session: { open: session.open, label: session.label, istTime: session.istTime },
     source: { ...source, fetchedAt: nowIso(), note: `${source.note ?? ''} Breadth, sector heatmap and Nifty/Bank/IT changes computed from live constituents. VIX, commodities, FX, US 10Y, FII/DII and correlations are a reference snapshot.`.trim() },
   };

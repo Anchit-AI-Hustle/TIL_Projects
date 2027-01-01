@@ -31,13 +31,31 @@ export function AcademySandboxView({
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
 
+  const saveLocal = (p: SandboxPortfolio) => {
+    setPortfolio(p);
+    try { localStorage.setItem('et_markets_os_sandbox_v1', JSON.stringify(p)); } catch {}
+  };
+
   const load = () => {
     fetch('/api/et/sandbox/portfolio')
       .then((r) => r.json())
-      .then((d) => setPortfolio(d));
+      .then((d: SandboxPortfolio) => {
+        if (d.holdings?.length > 0 || d.trades?.length > 0) {
+          saveLocal(d);
+          return;
+        }
+        try {
+          const cached = localStorage.getItem('et_markets_os_sandbox_v1');
+          if (cached) {
+            const parsed = JSON.parse(cached) as SandboxPortfolio;
+            if (parsed.holdings?.length > 0) { setPortfolio(parsed); return; }
+          }
+        } catch {}
+        setPortfolio(d);
+      });
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
   const tierLessons = LESSONS.filter((l) => l.tier === profile.tier);
   const otherLessons = LESSONS.filter((l) => l.tier !== profile.tier);
@@ -45,41 +63,49 @@ export function AcademySandboxView({
   const submitTrade = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const res = await fetch('/api/et/sandbox/trade', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ action: 'trade', symbol, side, qty: Number(qty) }),
-    });
-    const d = await res.json();
-    if (!res.ok) onToast(d.error || 'Trade failed');
-    else {
-      onToast(`${side} ${qty} ${symbol} at ${inr(d.trade.price)}`);
-      load();
+    try {
+      const res = await fetch('/api/et/sandbox/trade', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'trade', symbol, side, qty: Number(qty) }),
+      });
+      const d = await res.json();
+      if (!res.ok) onToast(d.error || 'Trade failed');
+      else {
+        onToast(`${side} ${qty} ${symbol} at ${inr(d.trade.price)}`);
+        if (d.portfolio) saveLocal(d.portfolio); else load();
+      }
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   };
 
   const submitSip = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const res = await fetch('/api/et/sandbox/trade', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ action: 'sip', symbol: sipSymbol, amount: Number(sipAmount), months: Number(sipMonths) }),
-    });
-    const d = await res.json();
-    if (!res.ok) onToast(d.error || 'SIP failed');
-    else {
-      onToast(`Simulated ${sipMonths}m Virtual SIP of Rs ${Number(sipAmount).toLocaleString('en-IN')}/mo in ${sipSymbol}.`);
-      load();
+    try {
+      const res = await fetch('/api/et/sandbox/trade', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'sip', symbol: sipSymbol, amount: Number(sipAmount), months: Number(sipMonths) }),
+      });
+      const d = await res.json();
+      if (!res.ok) onToast(d.error || 'SIP failed');
+      else {
+        onToast(`Simulated ${sipMonths}m Virtual SIP of Rs ${Number(sipAmount).toLocaleString('en-IN')}/mo in ${sipSymbol}.`);
+        if (d.portfolio) saveLocal(d.portfolio); else load();
+      }
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   };
 
   const resetSandbox = async () => {
-    await fetch('/api/et/sandbox/trade', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'reset' }) });
+    const res = await fetch('/api/et/sandbox/trade', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'reset' }) });
+    const d = await res.json();
+    try { localStorage.removeItem('et_markets_os_sandbox_v1'); } catch {}
+    if (d.portfolio) setPortfolio(d.portfolio); else load();
     onToast('Paper portfolio reset to Rs 10,00,000 virtual cash.');
-    load();
   };
 
   const fv = sipFutureValue(calcMonthly, calcRate, calcYears);

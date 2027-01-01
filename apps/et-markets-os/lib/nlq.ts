@@ -131,9 +131,9 @@ function parseClause(raw: string): Rule[] | null {
   }
   // "drops 3%" / "falls more than 2%"
   const drop = c.match(/\b(drops?|falls?|down|declines?)\s*(?:more than|over|by)?\s*(\d+(?:\.\d+)?)\s*%/);
-  if (drop) return [{ field: 'changePct', op: '<=', value: -parseFloat(drop[2]!), label: `Change <= -${drop[2]}%` }];
+  if (drop) out.push({ field: 'changePct', op: '<=', value: -parseFloat(drop[2]!), label: `Change <= -${drop[2]}%` });
   const rise = c.match(/\b(rises?|gains?|up|jumps?|surges?)\s*(?:more than|over|by)?\s*(\d+(?:\.\d+)?)\s*%/);
-  if (rise) return [{ field: 'changePct', op: '>=', value: parseFloat(rise[2]!), label: `Change >= ${rise[2]}%` }];
+  if (rise) out.push({ field: 'changePct', op: '>=', value: parseFloat(rise[2]!), label: `Change >= ${rise[2]}%` });
   for (const [re, rules] of KEYWORDS) if (re.test(c)) out.push(...rules);
   for (const [re, sector] of SECTORS) if (re.test(c)) { out.push({ field: 'sector', op: '=', value: sector, label: `Sector: ${sector}` }); break; }
   return out.length ? out : null;

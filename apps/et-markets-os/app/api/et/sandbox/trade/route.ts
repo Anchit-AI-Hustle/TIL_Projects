@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { round, sipInstalments } from '@/lib/finance';
+import { holdingsFrom, portfolioXirr, round, sipInstalments } from '@/lib/finance';
 import { handle, HttpError, json, options, readBody, visitor } from '@/lib/http';
-import { getStock } from '@/lib/quotes';
+import { getStock, getUniverse, priceMap } from '@/lib/quotes';
 import { getUser, STARTING_CASH, updateUser } from '@/lib/store';
-import type { Sip, Trade } from '@/lib/types';
+import type { SandboxPortfolio, Sip, Source, Trade } from '@/lib/types';
 
 export const OPTIONS = options;
 
@@ -24,6 +24,29 @@ const TradeBody = z.discriminatedUnion('action', [
   z.object({ action: z.literal('reset') }),
 ]);
 
+async function buildPortfolio(sandbox: { cash: number; startingCash: number; trades: Trade[]; sips: Sip[] }, fallbackSource: Source): Promise<SandboxPortfolio> {
+  const { stocks, source } = await getUniverse();
+  const map = priceMap(stocks);
+  const holdings = holdingsFrom(sandbox.trades, (sym) => map.get(sym));
+  const invested = round(holdings.reduce((a, h) => a + h.invested, 0));
+  const currentValue = round(holdings.reduce((a, h) => a + h.value, 0));
+  const pnl = round(currentValue - invested);
+  const pnlPct = invested ? round((pnl / invested) * 100) : 0;
+  return {
+    cash: sandbox.cash,
+    startingCash: sandbox.startingCash,
+    holdings,
+    trades: [...sandbox.trades].reverse().slice(0, 40),
+    sips: sandbox.sips,
+    invested,
+    currentValue,
+    pnl,
+    pnlPct,
+    xirr: portfolioXirr(sandbox.trades, currentValue),
+    source: source ?? fallbackSource,
+  };
+}
+
 export const GET = handle(async (request: Request) => {
   const { id, headers } = visitor(request);
   const user = await getUser(id);
@@ -35,10 +58,12 @@ export const POST = handle(async (request: Request) => {
   const body = await readBody(request, TradeBody);
 
   if (body.action === 'reset') {
-    await updateUser(id, (u) => {
+    const sandbox = await updateUser(id, (u) => {
       u.sandbox = { cash: STARTING_CASH, startingCash: STARTING_CASH, trades: [], sips: [] };
+      return u.sandbox;
     });
-    return json({ ok: true, cash: STARTING_CASH }, { headers });
+    const portfolio = await buildPortfolio(sandbox, { live: true, upstream: 'reset', cached: true, fetchedAt: new Date().toISOString() });
+    return json({ ok: true, cash: STARTING_CASH, portfolio }, { headers });
   }
 
   const found = await getStock(body.symbol);
@@ -66,9 +91,10 @@ export const POST = handle(async (request: Request) => {
         u.sandbox.cash = round(u.sandbox.cash + cost);
       }
       u.sandbox.trades.push(trade);
-      return { cash: u.sandbox.cash, trade };
+      return { cash: u.sandbox.cash, trade, sandbox: { ...u.sandbox, trades: [...u.sandbox.trades], sips: [...u.sandbox.sips] } };
     });
-    return json({ ...res, source: found.source }, { status: 201, headers });
+    const portfolio = await buildPortfolio(res.sandbox, found.source);
+    return json({ cash: res.cash, trade: res.trade, portfolio, source: found.source }, { status: 201, headers });
   }
 
   // Virtual SIP with deterministic backfilled monthly instalments
@@ -94,13 +120,13 @@ export const POST = handle(async (request: Request) => {
     u.sandbox.cash = round(u.sandbox.cash - totalCost);
     u.sandbox.sips.push(sip);
     u.sandbox.trades.push(...instalments);
-    // Reward discipline streak for starting a virtual SIP
     const today = new Date().toISOString().slice(0, 10);
     if (u.profile.learning.lastActive !== today) {
       u.profile.learning.streak += 1;
       u.profile.learning.lastActive = today;
     }
-    return { cash: u.sandbox.cash, sip, instalments: instalments.length };
+    return { cash: u.sandbox.cash, sip, instalments: instalments.length, sandbox: { ...u.sandbox, trades: [...u.sandbox.trades], sips: [...u.sandbox.sips] } };
   });
-  return json({ ...res, source: found.source }, { status: 201, headers });
+  const portfolio = await buildPortfolio(res.sandbox, found.source);
+  return json({ cash: res.cash, sip: res.sip, instalments: res.instalments, portfolio, source: found.source }, { status: 201, headers });
 });
