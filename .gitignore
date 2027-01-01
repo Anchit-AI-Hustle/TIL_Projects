@@ -12,3 +12,4 @@ next-env.d.ts
 .wrangler/
 .data/
 .open-next/
+.cloudflare-dist/
